@@ -7,29 +7,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MeetTranslate" />
   <meta name="theme-color" content="#ffffff" />
-  <title>MeetTranslate Pro · Traductor en Tiempo Real</title>
+  <title>MeetTranslate Pro · Real-Time Translator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFAFC;
       overscroll-behavior-y: none;
-      background-color: #f4f6fa;
-      color: #0f172a;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
     .safe-top {
       padding-top: max(0.65rem, env(safe-area-inset-top));
@@ -39,12 +30,8 @@
     }
     @keyframes pulseRing {
       0% { transform: scale(0.96); opacity: 0.75; }
-      70% { transform: scale(1.12); opacity: 0; }
-      100% { transform: scale(1.12); opacity: 0; }
-    }
-    @keyframes msgPopIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
     }
     .recording-ring::before {
       content: '';
@@ -55,93 +42,108 @@
       animation: pulseRing 1.3s infinite;
       pointer-events: none;
     }
-    .msg-animate {
-      animation: msgPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body class="bg-[#f4f6fa] text-slate-900 h-[100dvh] flex flex-col overflow-hidden selection:bg-indigo-600 selection:text-white">
+<body class="text-slate-900 h-[100dvh] flex flex-col overflow-hidden selection:bg-indigo-600 selection:text-white">
 
-  <!-- CABECERA LUMINOSA Y DE ALTA LEGIBILIDAD -->
-  <header class="safe-top shrink-0 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 px-3 sm:px-5 pb-2.5 z-20 shadow-xs">
+  <!-- CABECERA PRINCIPAL LUMINOSA -->
+  <header class="safe-top shrink-0 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 px-3 sm:px-5 pb-2.5 z-20">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <!-- Marca y estado -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center shrink-0 shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <a id="brand-home-link" href="index.html" class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-emerald-500 flex items-center justify-center shrink-0 shadow-sm">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
-        </div>
+        </a>
         <div class="truncate">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">MeetTranslate <span class="text-indigo-600">Pro</span></span>
-            <span id="cloud-status-dot" title="Estado de sincronización" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span class="text-sm sm:text-base font-extrabold tracking-tight truncate text-slate-900">MeetTranslate <span class="text-indigo-600">Pro</span></span>
+            <span id="cloud-status-dot" title="Sync status" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
           </div>
-          <p id="status-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Listo para traducir en tiempo real</p>
+          <p id="status-subtitle" class="text-[11px] text-slate-500 truncate">Listo para traducir en tiempo real</p>
         </div>
       </div>
 
       <!-- Controles superiores -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="room-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
+        <select id="ui-lang-selector" aria-label="Interface language" class="px-2 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-base cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="es">🇪🇸</option>
+          <option value="en">🇺🇸</option>
+          <option value="fr">🇫🇷</option>
+          <option value="de">🇩🇪</option>
+          <option value="pt">🇧🇷</option>
+          <option value="it">🇮🇹</option>
+        </select>
+
+        <button id="room-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
           <span>🔗</span>
-          <span id="room-code-badge" class="font-mono">MEET-482</span>
+          <span id="room-code-badge" class="font-mono hidden sm:inline">MEET-482</span>
         </button>
 
-        <button id="audio-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+        <button id="audio-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
           <span>⚙️</span>
-          <span class="hidden sm:inline">Audio</span>
+          <span id="audio-btn-label" class="hidden sm:inline">Audio</span>
         </button>
 
-        <button id="profile-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
+        <button id="profile-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
           <span>👤</span>
           <span id="quota-badge">FREE · 0/60m</span>
         </button>
       </div>
     </div>
 
-    <!-- BARRA DE IDIOMAS Y ESCUCHA CONTINUA -->
+    <!-- BARRA DE IDIOMAS Y MODO ESCUCHA CONTINUA -->
     <div class="max-w-5xl mx-auto mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+      <!-- Selector Idiomas de Conversación -->
       <div class="flex items-center gap-1.5 text-xs">
-        <select id="my-lang-select" aria-label="Mi idioma" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="es" selected>🇪🇸 Yo: Español</option>
-          <option value="en">🇺🇸 Yo: Inglés</option>
-          <option value="fr">🇫🇷 Yo: Francés</option>
-          <option value="de">🇩🇪 Yo: Alemán</option>
-          <option value="pt">🇧🇷 Yo: Portugués</option>
-          <option value="it">🇮🇹 Yo: Italiano</option>
+        <select id="my-lang-select" aria-label="My language" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800">
+          <option value="es" selected>🇪🇸 Español</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="it">🇮🇹 Italiano</option>
         </select>
         <span class="text-slate-400 font-bold">&harr;</span>
-        <select id="partner-lang-select" aria-label="Idioma interlocutor" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="en" selected>🇺🇸 Ellos: Inglés</option>
-          <option value="es">🇪🇸 Ellos: Español</option>
-          <option value="fr">🇫🇷 Ellos: Francés</option>
-          <option value="de">🇩🇪 Ellos: Alemán</option>
-          <option value="pt">🇧🇷 Ellos: Portugués</option>
-          <option value="it">🇮🇹 Ellos: Italiano</option>
+        <select id="partner-lang-select" aria-label="Partner language" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800">
+          <option value="en" selected>🇺🇸 English</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="it">🇮🇹 Italiano</option>
         </select>
       </div>
 
+      <!-- Interruptores Videollamada -->
       <div class="flex items-center gap-2">
-        <button id="continuous-listen-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95">
+        <button id="continuous-listen-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
           <span id="continuous-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span>Escucha Continua</span>
+          <span id="continuous-label">Escucha Continua</span>
         </button>
 
-        <button id="autocopy-toggle-btn" type="button" title="Copiar automáticamente al portapapeles lo que hablas traducido" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+        <button id="autocopy-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
           <span>📋</span>
-          <span class="hidden sm:inline">Auto-copiar</span>
+          <span id="autocopy-label" class="hidden sm:inline">Auto-copiar</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- BANNER EN VIVO -->
+  <!-- BANNER DE DIAGNÓSTICO / TRANSCRIPCIÓN EN VIVO -->
   <div id="live-banner" class="hidden shrink-0 bg-indigo-50 border-b border-indigo-200 px-4 py-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0"></span>
-        <span id="live-transcript-text" class="font-bold text-indigo-900 truncate">Escuchando...</span>
+        <span id="live-transcript-text" class="font-semibold text-indigo-900 truncate">Escuchando...</span>
       </div>
       <button id="stop-all-listen-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] shrink-0">Detener</button>
     </div>
@@ -149,49 +151,29 @@
 
   <!-- ÁREA CENTRAL DE CONVERSACIÓN -->
   <main id="chat-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3">
-    <div class="max-w-3xl mx-auto space-y-3.5" id="messages-list">
-      <!-- Tarjeta guía inicial con ilustración explicativa -->
-      <div class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">Guía rápida de reunión</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Conversación lista para traducir</h2>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Usa los botones inferiores para hablar o activa <strong>Escucha Continua</strong> arriba en videollamadas.
+    <div class="max-w-3xl mx-auto space-y-3" id="messages-list">
+      <!-- Tarjeta guía inicial -->
+      <div class="rounded-3xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="welcome-card-title" class="text-sm sm:text-base font-extrabold text-slate-900">Conversación lista para traducir</h2>
+            <p id="welcome-card-desc" class="text-xs text-slate-500 mt-0.5">
+              Pulsa un botón inferior para hablar o activa <strong>Escucha Continua</strong> en videollamadas.
             </p>
           </div>
-          <button id="test-voice-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-extrabold text-slate-800 shrink-0 transition-all active:scale-95 self-start sm:self-center">
-            🔊 Probar audio
+          <button id="test-voice-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0 transition-all active:scale-95">
+            🔊 Probar voz
           </button>
         </div>
 
-        <!-- Mini esquema visual explicativo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">🎙️</span>
-            <div class="text-[11px] leading-snug text-slate-700">
-              <strong class="text-emerald-900 block">Botón Verde (Interlocutor)</strong>
-              Capta lo que dicen en inglés y te lo traduce al español.
-            </div>
-          </div>
-          <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0">🗣️</span>
-            <div class="text-[11px] leading-snug text-slate-700">
-              <strong class="text-indigo-900 block">Botón Azul (Tu respuesta)</strong>
-              Habla en español; se traduce al inglés, suena y se copia solo.
-            </div>
-          </div>
-        </div>
-
-        <!-- Botones de simulación rápida -->
-        <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
-          <button id="demo-partner-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-xs font-bold transition-all active:scale-95">
-            🇺🇸 Simular frase en inglés
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="demo-partner-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all active:scale-95">
+            🎙️ Simular interlocutor
           </button>
-          <button id="demo-me-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition-all active:scale-95">
-            🇪🇸 Simular mi respuesta
+          <button id="demo-me-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all active:scale-95">
+            🗣️ Simular mi respuesta
           </button>
-          <button id="export-chat-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-all active:scale-95">
+          <button id="export-chat-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all active:scale-95">
             📄 Copiar acta
           </button>
         </div>
@@ -199,30 +181,32 @@
     </div>
   </main>
 
-  <!-- TOAST -->
-  <div id="toast-box" class="hidden fixed bottom-36 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl pointer-events-none transition-all"></div>
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toast-box" class="hidden fixed bottom-36 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl pointer-events-none transition-all"></div>
 
-  <!-- BARRA INFERIOR DE CONTROL -->
-  <footer class="safe-bottom shrink-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 sm:px-5 pt-2.5 z-20">
+  <!-- BARRA INFERIOR DE ACCIÓN -->
+  <footer class="safe-bottom shrink-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-3 sm:px-5 pt-2.5 z-20">
     <div class="max-w-3xl mx-auto space-y-2.5">
+      <!-- Botones grandes Walkie-Talkie -->
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="speak-partner-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
+        <button id="speak-partner-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
           <span class="text-base">🎙️</span>
           <span id="speak-partner-label" class="truncate">Escuchar Inglés</span>
         </button>
 
-        <button id="speak-me-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
+        <button id="speak-me-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
           <span class="text-base">🗣️</span>
           <span id="speak-me-label" class="truncate">Hablar Español</span>
         </button>
       </div>
 
+      <!-- Entrada de texto / dictado por teclado -->
       <form id="manual-text-form" class="flex items-center gap-2">
-        <button id="manual-dir-btn" type="button" title="Cambiar dirección de traducción escrita" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
+        <button id="manual-dir-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
           🇪🇸&rarr;🇺🇸
         </button>
         <input id="manual-text-input" type="text" placeholder="Escribe o dicta con el micro de tu teclado..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition-all active:scale-95">
+        <button id="manual-send-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shrink-0 transition-all active:scale-95">
           Enviar
         </button>
       </form>
@@ -230,98 +214,92 @@
   </footer>
 
   <!-- MODAL SALA COMPARTIDA -->
-  <div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">🔗 Sala Sincronizada (2 Dispositivos)</h3>
-        <button id="close-room-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+        <h3 id="room-modal-title" class="text-base font-extrabold text-slate-900">🔗 Sala Sincronizada (2 Dispositivos)</h3>
+        <button id="close-room-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-xs font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Comparte este código con la otra persona para que cada uno hable y escuche la traducción en su propio teléfono.
+      <p id="room-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+        Comparte este código de sala con la otra persona para que cada uno hable y escuche la traducción en su propio móvil.
       </p>
       <div class="flex items-center gap-2">
-        <input id="room-code-input" type="text" value="MEET-482" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-extrabold uppercase text-slate-900" />
-        <button id="apply-room-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Conectar</button>
+        <input id="room-code-input" type="text" value="MEET-482" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-extrabold uppercase" />
+        <button id="apply-room-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Conectar</button>
       </div>
       <div class="flex gap-2">
         <button id="copy-room-link-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-          📋 Copiar enlace de invitación
+          📋 Copiar enlace
         </button>
-        <button id="new-room-code-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+        <button id="new-room-code-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-xs font-bold">
           🎲 Nuevo
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL AUDIO -->
-  <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- MODAL AUDIO Y DISPOSITIVOS -->
+  <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">⚙️ Audio y Videollamadas</h3>
-        <button id="close-audio-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+        <h3 id="audio-modal-title" class="text-base font-extrabold text-slate-900">⚙️ Audio y Micrófono</h3>
+        <button id="close-audio-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-xs font-bold">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <span class="font-bold text-slate-800">Leer traducciones en voz alta</span>
+        <button id="request-mic-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all">
+          🎙️ Autorizar y probar micrófono
+        </button>
+
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <span id="tts-label" class="font-bold text-slate-800">Leer traducciones en voz alta</span>
           <input id="tts-enabled-checkbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-3">
-          <div>
-            <span class="font-extrabold text-emerald-900 block">Permiso de Micrófono (PC / Mac)</span>
-            <span id="mic-permission-status" class="text-[11px] text-slate-600">Pulsa para comprobar acceso al micrófono</span>
-          </div>
-          <button id="check-mic-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0 transition-all">
-            🎙️ Autorizar
-          </button>
-        </div>
-
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Velocidad de voz</label>
-          <select id="speech-rate-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
-            <option value="0.85">0.85x (Más pausada y clara)</option>
-            <option value="1.0" selected>1.0x (Normal)</option>
-            <option value="1.2">1.2x (Rápida)</option>
+          <label id="speed-label" class="block font-bold text-slate-700 mb-1">Velocidad de voz</label>
+          <select id="speech-rate-select" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold">
+            <option value="0.85">0.85x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
           </select>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 space-y-1">
-          <p class="font-extrabold text-indigo-800">💻 Consejo para Zoom / Meet / Teams:</p>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            En Windows puedes usar <strong>VB-Cable</strong> y en Mac <strong>BlackHole 2ch</strong> para enrutar el audio interno de la llamada hacia el traductor sin ruido ambiente.
+        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-1">
+          <p id="routing-tip-title" class="font-bold text-indigo-800">💻 Consejo para Zoom / Meet / Teams:</p>
+          <p id="routing-tip-desc" class="text-[11px] text-slate-600 leading-relaxed">
+            En Windows puedes usar <strong>VB-Cable</strong> y en Mac <strong>BlackHole 2ch</strong> para enrutar el audio interno de la llamada sin ruido ambiente.
           </p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL PERFIL -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- MODAL PERFIL Y PLAN -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">👤 Perfil y Consumo Mensual</h3>
-        <button id="close-profile-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+        <h3 id="profile-modal-title" class="text-base font-extrabold text-slate-900">👤 Perfil y Consumo Mensual</h3>
+        <button id="close-profile-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-xs font-bold">✕</button>
       </div>
 
-      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
         <div id="profile-name-display" class="text-sm font-extrabold text-slate-900">Usuario</div>
         <div id="profile-email-display" class="text-xs text-slate-500">usuario@correo.com</div>
       </div>
 
       <div class="space-y-1.5">
         <div class="flex justify-between text-xs font-bold text-slate-700">
-          <span>Plan Gratuito (60 min/mes)</span>
+          <span id="profile-plan-label">Plan Gratuito (60 min/mes)</span>
           <span id="profile-minutes-text">0.0 / 60 min</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-          <div id="profile-minutes-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width: 2%;"></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+          <div id="profile-minutes-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 2%;"></div>
         </div>
       </div>
 
       <div class="pt-2 flex flex-col gap-2">
-        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition-all">
+        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all">
           Cerrar sesión / Volver al Login
         </button>
       </div>
@@ -330,25 +308,315 @@
 
   <script>
     (function () {
-      // =========================================================================
-      // CONFIGURACIÓN DE SUPABASE EN PRODUCCIÓN
-      // =========================================================================
       const DEFAULT_SUPABASE_URL = 'https://xcnlutyagqekwjbsgkpu.supabase.co';
       const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
 
       const SUPABASE_CONFIG_KEY = 'meettranslate_supabase_config_v1';
       const LOCAL_USER_STORAGE_KEY = 'meettranslate_user_profile_v1';
       const LANG_PREFS_KEY = 'meettranslate_lang_prefs_v1';
+      const UI_LANG_KEY = 'meettranslate_ui_lang';
 
       const LANG_META = {
-        es: { name: 'Español', flag: '🇪🇸', bcp47: 'es-ES' },
-        en: { name: 'Inglés', flag: '🇺🇸', bcp47: 'en-US' },
-        fr: { name: 'Francés', flag: '🇫🇷', bcp47: 'fr-FR' },
-        de: { name: 'Alemán', flag: '🇩🇪', bcp47: 'de-DE' },
-        pt: { name: 'Portugués', flag: '🇧🇷', bcp47: 'pt-BR' },
-        it: { name: 'Italiano', flag: '🇮🇹', bcp47: 'it-IT' }
+        es: { flag: '🇪🇸', bcp47: 'es-ES', names: { es: 'Español', en: 'Spanish', fr: 'Espagnol', de: 'Spanisch', pt: 'Espanhol', it: 'Spagnolo' } },
+        en: { flag: '🇺🇸', bcp47: 'en-US', names: { es: 'Inglés', en: 'English', fr: 'Anglais', de: 'Englisch', pt: 'Inglês', it: 'Inglese' } },
+        fr: { flag: '🇫🇷', bcp47: 'fr-FR', names: { es: 'Francés', en: 'French', fr: 'Français', de: 'Französisch', pt: 'Francês', it: 'Francese' } },
+        de: { flag: '🇩🇪', bcp47: 'de-DE', names: { es: 'Alemán', en: 'German', fr: 'Allemand', de: 'Deutsch', pt: 'Alemão', it: 'Tedesco' } },
+        pt: { flag: '🇧🇷', bcp47: 'pt-BR', names: { es: 'Portugués', en: 'Portuguese', fr: 'Portugais', de: 'Portugiesisch', pt: 'Português', it: 'Portoghese' } },
+        it: { flag: '🇮🇹', bcp47: 'it-IT', names: { es: 'Italiano', en: 'Italian', fr: 'Italien', de: 'Italienisch', pt: 'Italiano', it: 'Italiano' } }
       };
 
+      const UI_I18N = {
+        es: {
+          pageTitle: 'MeetTranslate Pro · Traductor en Tiempo Real',
+          readyStatus: 'Listo para traducir en tiempo real',
+          translatingStatus: 'Traduciendo...',
+          continuousActiveStatus: 'Escucha continua activa',
+          audioBtn: 'Audio',
+          continuousLabel: 'Escucha Continua',
+          autocopyLabel: 'Auto-copiar',
+          stopBtn: 'Detener',
+          listeningPrefix: 'Escuchando',
+          welcomeTitle: 'Conversación lista para traducir',
+          welcomeDesc: 'Pulsa un botón inferior para hablar o activa <strong>Escucha Continua</strong> en videollamadas.',
+          testVoiceBtn: '🔊 Probar voz',
+          demoPartnerBtn: '🎙️ Simular interlocutor',
+          demoMeBtn: '🗣️ Simular mi respuesta',
+          exportChatBtn: '📄 Copiar acta',
+          listenAction: 'Escuchar',
+          speakAction: 'Hablar',
+          inputPlaceholder: 'Escribe o dicta con el micro de tu teclado...',
+          sendBtn: 'Enviar',
+          youTag: 'Tú',
+          partnerTag: 'Interlocutor',
+          replayBtn: '🔊 Repetir',
+          copyBtn: '📋 Copiar',
+          toastCopied: '📋 Copiado al portapapeles',
+          toastAutoCopied: '📋 Traducción copiada para pegar en chat',
+          toastMicBlocked: '⚠️ Micrófono bloqueado. Revisa el candado de la URL o usa el dictado de teclado.',
+          toastMicReady: '✅ Micrófono autorizado y listo',
+          toastTestVoice: '🔊 Probando salida de audio...',
+          toastNoHistory: 'Aún no hay mensajes en la conversación',
+          testVoicePhrase: 'Audio activado y listo para traducir tu reunión.',
+          demoPartnerPhrase: 'Hello! Thanks for joining the meeting today. Shall we start with the project timeline?',
+          demoMePhrase: 'Hola, muchas gracias. Sí, empecemos revisando los plazos de entrega.',
+          roomModalTitle: '🔗 Sala Sincronizada (2 Dispositivos)',
+          roomModalDesc: 'Comparte este código de sala con la otra persona para que cada uno hable y escuche la traducción en su propio móvil.',
+          applyRoomBtn: 'Conectar',
+          copyRoomLinkBtn: '📋 Copiar enlace',
+          newRoomBtn: '🎲 Nuevo',
+          audioModalTitle: '⚙️ Audio y Micrófono',
+          requestMicBtn: '🎙️ Autorizar y probar micrófono',
+          ttsLabel: 'Leer traducciones en voz alta',
+          speedLabel: 'Velocidad de voz',
+          routingTipTitle: '💻 Consejo para Zoom / Meet / Teams:',
+          routingTipDesc: 'En Windows puedes usar <strong>VB-Cable</strong> y en Mac <strong>BlackHole 2ch</strong> para enrutar el audio interno de la llamada sin ruido ambiente.',
+          profileModalTitle: '👤 Perfil y Consumo Mensual',
+          profilePlanLabel: 'Plan Gratuito (60 min/mes)',
+          logoutBtn: 'Cerrar sesión / Volver al Login'
+        },
+        en: {
+          pageTitle: 'MeetTranslate Pro · Real-Time Translator',
+          readyStatus: 'Ready to translate in real time',
+          translatingStatus: 'Translating...',
+          continuousActiveStatus: 'Continuous listening active',
+          audioBtn: 'Audio',
+          continuousLabel: 'Continuous Listen',
+          autocopyLabel: 'Auto-copy',
+          stopBtn: 'Stop',
+          listeningPrefix: 'Listening',
+          welcomeTitle: 'Conversation ready to translate',
+          welcomeDesc: 'Tap a button below to speak or enable <strong>Continuous Listen</strong> for video calls.',
+          testVoiceBtn: '🔊 Test voice',
+          demoPartnerBtn: '🎙️ Simulate partner',
+          demoMeBtn: '🗣️ Simulate my reply',
+          exportChatBtn: '📄 Copy transcript',
+          listenAction: 'Listen',
+          speakAction: 'Speak',
+          inputPlaceholder: 'Type or dictate using your keyboard mic...',
+          sendBtn: 'Send',
+          youTag: 'You',
+          partnerTag: 'Partner',
+          replayBtn: '🔊 Replay',
+          copyBtn: '📋 Copy',
+          toastCopied: '📋 Copied to clipboard',
+          toastAutoCopied: '📋 Translation copied to paste in chat',
+          toastMicBlocked: '⚠️ Microphone blocked. Check the URL lock icon or use keyboard dictation.',
+          toastMicReady: '✅ Microphone authorized and ready',
+          toastTestVoice: '🔊 Testing audio output...',
+          toastNoHistory: 'No messages in the conversation yet',
+          testVoicePhrase: 'Audio enabled and ready to translate your meeting.',
+          demoPartnerPhrase: 'Hola, gracias por unirte a la reunión de hoy. ¿Empezamos revisando los plazos?',
+          demoMePhrase: 'Hello, thank you! Yes, let us start by reviewing the delivery timeline.',
+          roomModalTitle: '🔗 Synced Room (2 Devices)',
+          roomModalDesc: 'Share this room code with the other person so each speaks and hears translations on their own phone.',
+          applyRoomBtn: 'Connect',
+          copyRoomLinkBtn: '📋 Copy link',
+          newRoomBtn: '🎲 New',
+          audioModalTitle: '⚙️ Audio & Microphone',
+          requestMicBtn: '🎙️ Authorize & test microphone',
+          ttsLabel: 'Read translations aloud',
+          speedLabel: 'Speech speed',
+          routingTipTitle: '💻 Tip for Zoom / Meet / Teams:',
+          routingTipDesc: 'On Windows use <strong>VB-Cable</strong> and on Mac use <strong>BlackHole 2ch</strong> to route internal call audio cleanly.',
+          profileModalTitle: '👤 Profile & Monthly Usage',
+          profilePlanLabel: 'Free Plan (60 min/month)',
+          logoutBtn: 'Sign out / Back to Login'
+        },
+        fr: {
+          pageTitle: 'MeetTranslate Pro · Traducteur en Temps Réel',
+          readyStatus: 'Prêt à traduire en temps réel',
+          translatingStatus: 'Traduction en cours...',
+          continuousActiveStatus: 'Écoute continue active',
+          audioBtn: 'Audio',
+          continuousLabel: 'Écoute Continue',
+          autocopyLabel: 'Auto-copie',
+          stopBtn: 'Arrêter',
+          listeningPrefix: 'Écoute',
+          welcomeTitle: 'Conversation prête à être traduite',
+          welcomeDesc: 'Appuyez sur un bouton ci-dessous pour parler ou activez l’<strong>Écoute Continue</strong> en visioconférence.',
+          testVoiceBtn: '🔊 Tester la voix',
+          demoPartnerBtn: '🎙️ Simuler interlocuteur',
+          demoMeBtn: '🗣️ Simuler ma réponse',
+          exportChatBtn: '📄 Copier le compte-rendu',
+          listenAction: 'Écouter',
+          speakAction: 'Parler',
+          inputPlaceholder: 'Écrivez ou dictez avec le micro du clavier...',
+          sendBtn: 'Envoyer',
+          youTag: 'Vous',
+          partnerTag: 'Interlocuteur',
+          replayBtn: '🔊 Réécouter',
+          copyBtn: '📋 Copier',
+          toastCopied: '📋 Copié dans le presse-papiers',
+          toastAutoCopied: '📋 Traduction copiée pour coller dans le chat',
+          toastMicBlocked: '⚠️ Micro bloqué. Vérifiez le cadenas de l’URL ou utilisez la dictée clavier.',
+          toastMicReady: '✅ Microphone autorisé et prêt',
+          toastTestVoice: '🔊 Test de la sortie audio...',
+          toastNoHistory: 'Aucun message dans la conversation pour le moment',
+          testVoicePhrase: 'Audio activé et prêt à traduire votre réunion.',
+          demoPartnerPhrase: 'Hello! Thanks for joining the meeting today. Shall we start with the project timeline?',
+          demoMePhrase: 'Bonjour, merci beaucoup. Oui, commençons par revoir le calendrier du projet.',
+          roomModalTitle: '🔗 Salon Synchronisé (2 Appareils)',
+          roomModalDesc: 'Partagez ce code de salon avec votre interlocuteur pour que chacun parle sur son propre téléphone.',
+          applyRoomBtn: 'Connecter',
+          copyRoomLinkBtn: '📋 Copier le lien',
+          newRoomBtn: '🎲 Nouveau',
+          audioModalTitle: '⚙️ Audio et Microphone',
+          requestMicBtn: '🎙️ Autoriser et tester le micro',
+          ttsLabel: 'Lire les traductions à voix haute',
+          speedLabel: 'Vitesse de la voix',
+          routingTipTitle: '💻 Astuce pour Zoom / Meet / Teams :',
+          routingTipDesc: 'Sous Windows utilisez <strong>VB-Cable</strong> et sous Mac <strong>BlackHole 2ch</strong> pour router l’audio interne.',
+          profileModalTitle: '👤 Profil et Consommation',
+          profilePlanLabel: 'Forfait Gratuit (60 min/mois)',
+          logoutBtn: 'Déconnexion / Retour'
+        },
+        de: {
+          pageTitle: 'MeetTranslate Pro · Echtzeit-Übersetzer',
+          readyStatus: 'Bereit für Echtzeit-Übersetzung',
+          translatingStatus: 'Wird übersetzt...',
+          continuousActiveStatus: 'Dauerhören aktiv',
+          audioBtn: 'Audio',
+          continuousLabel: 'Dauerhören',
+          autocopyLabel: 'Auto-Kopie',
+          stopBtn: 'Stopp',
+          listeningPrefix: 'Hört zu',
+          welcomeTitle: 'Gespräch bereit zur Übersetzung',
+          welcomeDesc: 'Tippen Sie unten zum Sprechen oder aktivieren Sie <strong>Dauerhören</strong> für Videoanrufe.',
+          testVoiceBtn: '🔊 Stimme testen',
+          demoPartnerBtn: '🎙️ Gesprächspartner simulieren',
+          demoMeBtn: '🗣️ Meine Antwort simulieren',
+          exportChatBtn: '📄 Protokoll kopieren',
+          listenAction: 'Hören',
+          speakAction: 'Sprechen',
+          inputPlaceholder: 'Schreiben oder per Tastaturmikrofon diktieren...',
+          sendBtn: 'Senden',
+          youTag: 'Sie',
+          partnerTag: 'Gesprächspartner',
+          replayBtn: '🔊 Wiederholen',
+          copyBtn: '📋 Kopieren',
+          toastCopied: '📋 In die Zwischenablage kopiert',
+          toastAutoCopied: '📋 Übersetzung zum Einfügen kopiert',
+          toastMicBlocked: '⚠️ Mikrofon blockiert. Prüfen Sie das Schloss-Symbol in der URL-Leiste.',
+          toastMicReady: '✅ Mikrofon freigegeben und bereit',
+          toastTestVoice: '🔊 Audioausgabe wird getestet...',
+          toastNoHistory: 'Noch keine Nachrichten vorhanden',
+          testVoicePhrase: 'Audio ist aktiviert und bereit für Ihr Meeting.',
+          demoPartnerPhrase: 'Hello! Thanks for joining the meeting today. Shall we start with the project timeline?',
+          demoMePhrase: 'Hallo, vielen Dank. Ja, beginnen wir mit dem Zeitplan des Projekts.',
+          roomModalTitle: '🔗 Synchronisierter Raum (2 Geräte)',
+          roomModalDesc: 'Teilen Sie diesen Raumcode, damit beide Personen auf ihrem eigenen Smartphone sprechen können.',
+          applyRoomBtn: 'Verbinden',
+          copyRoomLinkBtn: '📋 Link kopieren',
+          newRoomBtn: '🎲 Neu',
+          audioModalTitle: '⚙️ Audio & Mikrofon',
+          requestMicBtn: '🎙️ Mikrofon freigeben & testen',
+          ttsLabel: 'Übersetzungen vorlesen',
+          speedLabel: 'Sprechgeschwindigkeit',
+          routingTipTitle: '💻 Tipp für Zoom / Meet / Teams:',
+          routingTipDesc: 'Nutzen Sie unter Windows <strong>VB-Cable</strong> und unter Mac <strong>BlackHole 2ch</strong> für internes Meeting-Audio.',
+          profileModalTitle: '👤 Profil & Verbrauch',
+          profilePlanLabel: 'Gratis-Tarif (60 Min./Monat)',
+          logoutBtn: 'Abmelden / Zurück zum Login'
+        },
+        pt: {
+          pageTitle: 'MeetTranslate Pro · Tradutor em Tempo Real',
+          readyStatus: 'Pronto para traduzir em tempo real',
+          translatingStatus: 'Traduzindo...',
+          continuousActiveStatus: 'Escuta contínua ativa',
+          audioBtn: 'Áudio',
+          continuousLabel: 'Escuta Contínua',
+          autocopyLabel: 'Auto-copiar',
+          stopBtn: 'Parar',
+          listeningPrefix: 'Ouvindo',
+          welcomeTitle: 'Conversa pronta para traduzir',
+          welcomeDesc: 'Toque em um botão abaixo para falar ou ative a <strong>Escuta Contínua</strong> em videochamadas.',
+          testVoiceBtn: '🔊 Testar voz',
+          demoPartnerBtn: '🎙️ Simular interlocutor',
+          demoMeBtn: '🗣️ Simular minha resposta',
+          exportChatBtn: '📄 Copiar ata',
+          listenAction: 'Ouvir',
+          speakAction: 'Falar',
+          inputPlaceholder: 'Digite ou dite com o microfone do teclado...',
+          sendBtn: 'Enviar',
+          youTag: 'Você',
+          partnerTag: 'Interlocutor',
+          replayBtn: '🔊 Repetir',
+          copyBtn: '📋 Copiar',
+          toastCopied: '📋 Copiado para a área de transferência',
+          toastAutoCopied: '📋 Tradução copiada para colar no chat',
+          toastMicBlocked: '⚠️ Microfone bloqueado. Verifique o cadeado da URL ou use o ditado do teclado.',
+          toastMicReady: '✅ Microfone autorizado e pronto',
+          toastTestVoice: '🔊 Testando saída de áudio...',
+          toastNoHistory: 'Ainda não há mensagens na conversa',
+          testVoicePhrase: 'Áudio ativado e pronto para traduzir sua reunião.',
+          demoPartnerPhrase: 'Hello! Thanks for joining the meeting today. Shall we start with the project timeline?',
+          demoMePhrase: 'Olá, muito obrigado. Sim, vamos começar revisando os prazos de entrega.',
+          roomModalTitle: '🔗 Sala Sincronizada (2 Dispositivos)',
+          roomModalDesc: 'Compartilhe este código de sala para que cada pessoa fale e ouça no próprio celular.',
+          applyRoomBtn: 'Conectar',
+          copyRoomLinkBtn: '📋 Copiar link',
+          newRoomBtn: '🎲 Novo',
+          audioModalTitle: '⚙️ Áudio e Microfone',
+          requestMicBtn: '🎙️ Autorizar e testar microfone',
+          ttsLabel: 'Ler traduções em voz alta',
+          speedLabel: 'Velocidade da voz',
+          routingTipTitle: '💻 Dica para Zoom / Meet / Teams:',
+          routingTipDesc: 'No Windows use <strong>VB-Cable</strong> e no Mac <strong>BlackHole 2ch</strong> para rotear o áudio interno.',
+          profileModalTitle: '👤 Perfil e Consumo Mensal',
+          profilePlanLabel: 'Plano Gratuito (60 min/mês)',
+          logoutBtn: 'Sair / Voltar ao Login'
+        },
+        it: {
+          pageTitle: 'MeetTranslate Pro · Traduttore in Tempo Reale',
+          readyStatus: 'Pronto per tradurre in tempo reale',
+          translatingStatus: 'Traduzione in corso...',
+          continuousActiveStatus: 'Ascolto continuo attivo',
+          audioBtn: 'Audio',
+          continuousLabel: 'Ascolto Continuo',
+          autocopyLabel: 'Auto-copia',
+          stopBtn: 'Ferma',
+          listeningPrefix: 'In ascolto',
+          welcomeTitle: 'Conversazione pronta per la traduzione',
+          welcomeDesc: 'Tocca un pulsante qui sotto per parlare o attiva <strong>Ascolto Continuo</strong> nelle videochiamate.',
+          testVoiceBtn: '🔊 Prova voce',
+          demoPartnerBtn: '🎙️ Simula interlocutore',
+          demoMeBtn: '🗣️ Simula mia risposta',
+          exportChatBtn: '📄 Copia verbale',
+          listenAction: 'Ascolta',
+          speakAction: 'Parla',
+          inputPlaceholder: 'Scrivi o detta con il microfono della tastiera...',
+          sendBtn: 'Invia',
+          youTag: 'Tu',
+          partnerTag: 'Interlocutore',
+          replayBtn: '🔊 Ripeti',
+          copyBtn: '📋 Copia',
+          toastCopied: '📋 Copiato negli appunti',
+          toastAutoCopied: '📋 Traduzione copiata per la chat',
+          toastMicBlocked: '⚠️ Microfono bloccato. Controlla il lucchetto nell’URL o usa la dettatura da tastiera.',
+          toastMicReady: '✅ Microfono autorizzato e pronto',
+          toastTestVoice: '🔊 Test uscita audio...',
+          toastNoHistory: 'Nessun messaggio nella conversazione',
+          testVoicePhrase: 'Audio attivato e pronto per tradurre la tua riunione.',
+          demoPartnerPhrase: 'Hello! Thanks for joining the meeting today. Shall we start with the project timeline?',
+          demoMePhrase: 'Ciao, grazie mille. Sì, iniziamo rivedendo le tempistiche del progetto.',
+          roomModalTitle: '🔗 Stanza Sincronizzata (2 Dispositivi)',
+          roomModalDesc: 'Condividi questo codice stanza affinché ognuno parli e ascolti dal proprio smartphone.',
+          applyRoomBtn: 'Connetti',
+          copyRoomLinkBtn: '📋 Copia link',
+          newRoomBtn: '🎲 Nuovo',
+          audioModalTitle: '⚙️ Audio e Microfono',
+          requestMicBtn: '🎙️ Autorizza e testa microfono',
+          ttsLabel: 'Leggi traduzioni ad alta voce',
+          speedLabel: 'Velocità voce',
+          routingTipTitle: '💻 Consiglio per Zoom / Meet / Teams:',
+          routingTipDesc: 'Su Windows usa <strong>VB-Cable</strong> e su Mac <strong>BlackHole 2ch</strong> per l’audio interno.',
+          profileModalTitle: '👤 Profilo e Consumo Mensile',
+          profilePlanLabel: 'Piano Gratuito (60 min/mese)',
+          logoutBtn: 'Esci / Torna al Login'
+        }
+      };
+
+      let currentUiLang = 'es';
       let currentUser = null;
       let supabaseClient = null;
       let myLang = 'es';
@@ -367,18 +635,25 @@
       let wakeLock = null;
 
       const els = {
+        uiLangSelector: document.getElementById('ui-lang-selector'),
+        brandHomeLink: document.getElementById('brand-home-link'),
         statusSubtitle: document.getElementById('status-subtitle'),
         cloudStatusDot: document.getElementById('cloud-status-dot'),
         roomCodeBadge: document.getElementById('room-code-badge'),
+        audioBtnLabel: document.getElementById('audio-btn-label'),
         quotaBadge: document.getElementById('quota-badge'),
         myLangSelect: document.getElementById('my-lang-select'),
         partnerLangSelect: document.getElementById('partner-lang-select'),
         continuousListenBtn: document.getElementById('continuous-listen-btn'),
         continuousDot: document.getElementById('continuous-dot'),
+        continuousLabel: document.getElementById('continuous-label'),
         autocopyToggleBtn: document.getElementById('autocopy-toggle-btn'),
+        autocopyLabel: document.getElementById('autocopy-label'),
         liveBanner: document.getElementById('live-banner'),
         liveTranscriptText: document.getElementById('live-transcript-text'),
         stopAllListenBtn: document.getElementById('stop-all-listen-btn'),
+        welcomeCardTitle: document.getElementById('welcome-card-title'),
+        welcomeCardDesc: document.getElementById('welcome-card-desc'),
         chatContainer: document.getElementById('chat-container'),
         messagesList: document.getElementById('messages-list'),
         speakPartnerBtn: document.getElementById('speak-partner-btn'),
@@ -388,6 +663,7 @@
         manualDirBtn: document.getElementById('manual-dir-btn'),
         manualTextForm: document.getElementById('manual-text-form'),
         manualTextInput: document.getElementById('manual-text-input'),
+        manualSendBtn: document.getElementById('manual-send-btn'),
         toastBox: document.getElementById('toast-box'),
         testVoiceBtn: document.getElementById('test-voice-btn'),
         demoPartnerBtn: document.getElementById('demo-partner-btn'),
@@ -395,6 +671,8 @@
         exportChatBtn: document.getElementById('export-chat-btn'),
         roomModalBtn: document.getElementById('room-modal-btn'),
         roomModal: document.getElementById('room-modal'),
+        roomModalTitle: document.getElementById('room-modal-title'),
+        roomModalDesc: document.getElementById('room-modal-desc'),
         closeRoomModal: document.getElementById('close-room-modal'),
         roomCodeInput: document.getElementById('room-code-input'),
         applyRoomBtn: document.getElementById('apply-room-btn'),
@@ -402,20 +680,96 @@
         newRoomCodeBtn: document.getElementById('new-room-code-btn'),
         audioModalBtn: document.getElementById('audio-modal-btn'),
         audioModal: document.getElementById('audio-modal'),
+        audioModalTitle: document.getElementById('audio-modal-title'),
         closeAudioModal: document.getElementById('close-audio-modal'),
-        checkMicBtn: document.getElementById('check-mic-btn'),
-        micPermissionStatus: document.getElementById('mic-permission-status'),
+        requestMicBtn: document.getElementById('request-mic-btn'),
+        ttsLabel: document.getElementById('tts-label'),
         ttsEnabledCheckbox: document.getElementById('tts-enabled-checkbox'),
+        speedLabel: document.getElementById('speed-label'),
         speechRateSelect: document.getElementById('speech-rate-select'),
+        routingTipTitle: document.getElementById('routing-tip-title'),
+        routingTipDesc: document.getElementById('routing-tip-desc'),
         profileModalBtn: document.getElementById('profile-modal-btn'),
         profileModal: document.getElementById('profile-modal'),
+        profileModalTitle: document.getElementById('profile-modal-title'),
         closeProfileModal: document.getElementById('close-profile-modal'),
         profileNameDisplay: document.getElementById('profile-name-display'),
         profileEmailDisplay: document.getElementById('profile-email-display'),
+        profilePlanLabel: document.getElementById('profile-plan-label'),
         profileMinutesText: document.getElementById('profile-minutes-text'),
         profileMinutesBar: document.getElementById('profile-minutes-bar'),
         logoutBtn: document.getElementById('logout-btn')
       };
+
+      function detectInitialUiLang() {
+        const params = new URLSearchParams(window.location.search);
+        const urlLang = (params.get('lang') || '').toLowerCase().slice(0, 2);
+        if (UI_I18N[urlLang]) return urlLang;
+
+        try {
+          const saved = localStorage.getItem(UI_LANG_KEY);
+          if (saved && UI_I18N[saved]) return saved;
+        } catch (e) {}
+
+        const navLangs = navigator.languages || [navigator.language || 'es'];
+        for (const l of navLangs) {
+          const code = l.toLowerCase().slice(0, 2);
+          if (UI_I18N[code]) return code;
+        }
+        return 'es';
+      }
+
+      function applyUiTranslations(lang, syncConversationLang) {
+        currentUiLang = UI_I18N[lang] ? lang : 'es';
+        const t = UI_I18N[currentUiLang];
+        document.documentElement.lang = currentUiLang;
+        document.title = t.pageTitle;
+        els.uiLangSelector.value = currentUiLang;
+
+        try {
+          localStorage.setItem(UI_LANG_KEY, currentUiLang);
+        } catch (e) {}
+
+        els.brandHomeLink.href = `index.html?lang=${currentUiLang}`;
+        els.statusSubtitle.textContent = continuousMode ? t.continuousActiveStatus : t.readyStatus;
+        els.audioBtnLabel.textContent = t.audioBtn;
+        els.continuousLabel.textContent = t.continuousLabel;
+        els.autocopyLabel.textContent = t.autocopyLabel;
+        els.stopAllListenBtn.textContent = t.stopBtn;
+        els.welcomeCardTitle.textContent = t.welcomeTitle;
+        els.welcomeCardDesc.innerHTML = t.welcomeDesc;
+        els.testVoiceBtn.textContent = t.testVoiceBtn;
+        els.demoPartnerBtn.textContent = t.demoPartnerBtn;
+        els.demoMeBtn.textContent = t.demoMeBtn;
+        els.exportChatBtn.textContent = t.exportChatBtn;
+        els.manualTextInput.placeholder = t.inputPlaceholder;
+        els.manualSendBtn.textContent = t.sendBtn;
+
+        els.roomModalTitle.textContent = t.roomModalTitle;
+        els.roomModalDesc.textContent = t.roomModalDesc;
+        els.applyRoomBtn.textContent = t.applyRoomBtn;
+        els.copyRoomLinkBtn.textContent = t.copyRoomLinkBtn;
+        els.newRoomCodeBtn.textContent = t.newRoomBtn;
+
+        els.audioModalTitle.textContent = t.audioModalTitle;
+        els.requestMicBtn.textContent = t.requestMicBtn;
+        els.ttsLabel.textContent = t.ttsLabel;
+        els.speedLabel.textContent = t.speedLabel;
+        els.routingTipTitle.textContent = t.routingTipTitle;
+        els.routingTipDesc.innerHTML = t.routingTipDesc;
+
+        els.profileModalTitle.textContent = t.profileModalTitle;
+        els.profilePlanLabel.textContent = t.profilePlanLabel;
+        els.logoutBtn.textContent = t.logoutBtn;
+
+        if (syncConversationLang) {
+          myLang = currentUiLang;
+          partnerLang = currentUiLang === 'en' ? 'es' : 'en';
+          els.myLangSelect.value = myLang;
+          els.partnerLangSelect.value = partnerLang;
+        }
+        updateLanguageLabels();
+      }
 
       function showToast(msg) {
         els.toastBox.textContent = msg;
@@ -423,65 +777,79 @@
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => {
           els.toastBox.classList.add('hidden');
-        }, 2600);
+        }, 2800);
       }
 
       function safeNavigate(relativeFile) {
         const isPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
         if (isPreview) {
-          showToast('Sesión cerrada. Abre ' + relativeFile + ' en la vista previa.');
+          showToast('OK -> ' + relativeFile);
           return;
         }
         try {
           const targetUrl = new URL(relativeFile, window.location.href).toString();
           window.location.assign(targetUrl);
         } catch (e) {
-          showToast('Redirigiendo a ' + relativeFile + '...');
+          window.location.href = relativeFile;
         }
       }
 
       function initUserSession() {
         const params = new URLSearchParams(window.location.search);
         const isGuestParam = params.get('guest') === '1';
+        const urlLang = (params.get('lang') || '').toLowerCase().slice(0, 2);
         const isPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
 
         try {
           const raw = localStorage.getItem(LOCAL_USER_STORAGE_KEY);
-          if (raw) currentUser = JSON.parse(raw);
+          if (raw) {
+            currentUser = JSON.parse(raw);
+          }
         } catch (e) {}
 
         if (!currentUser) {
           if (isGuestParam || isPreview) {
+            const baseLang = UI_I18N[urlLang] ? urlLang : detectInitialUiLang();
             currentUser = {
               id: 'guest-' + Math.floor(1000 + Math.random() * 9000),
-              email: 'invitado@meetranslate.app',
-              fullName: 'Invitado (Demo)',
-              nativeLang: 'es',
-              partnerLang: 'en',
+              email: 'guest@meetranslate.app',
+              fullName: 'Guest',
+              nativeLang: baseLang,
+              partnerLang: baseLang === 'en' ? 'es' : 'en',
               plan: 'free',
               minutesUsed: 0,
               isGuest: true
             };
           } else {
-            safeNavigate('login.html');
+            const targetLogin = urlLang ? `login.html?lang=${urlLang}` : 'login.html';
+            safeNavigate(targetLogin);
             return false;
           }
         }
 
-        try {
-          const savedLangs = JSON.parse(localStorage.getItem(LANG_PREFS_KEY) || 'null');
-          if (savedLangs && LANG_META[savedLangs.nativeLang] && LANG_META[savedLangs.partnerLang]) {
-            myLang = savedLangs.nativeLang;
-            partnerLang = savedLangs.partnerLang;
-          } else if (currentUser.nativeLang && LANG_META[currentUser.nativeLang]) {
-            myLang = currentUser.nativeLang;
-            partnerLang = myLang === 'en' ? 'es' : 'en';
-          }
-        } catch (e) {}
+        // Determinar idioma inicial
+        const initialUi = detectInitialUiLang();
+        currentUiLang = initialUi;
+
+        if (UI_I18N[urlLang]) {
+          myLang = urlLang;
+          partnerLang = urlLang === 'en' ? 'es' : 'en';
+        } else {
+          try {
+            const savedLangs = JSON.parse(localStorage.getItem(LANG_PREFS_KEY) || 'null');
+            if (savedLangs && LANG_META[savedLangs.nativeLang] && LANG_META[savedLangs.partnerLang]) {
+              myLang = savedLangs.nativeLang;
+              partnerLang = savedLangs.partnerLang;
+            } else if (currentUser.nativeLang && LANG_META[currentUser.nativeLang]) {
+              myLang = currentUser.nativeLang;
+              partnerLang = myLang === 'en' ? 'es' : 'en';
+            }
+          } catch (e) {}
+        }
 
         els.myLangSelect.value = myLang;
         els.partnerLangSelect.value = partnerLang;
-        updateLanguageLabels();
+        applyUiTranslations(currentUiLang, false);
         updateQuotaUI();
         return true;
       }
@@ -491,7 +859,7 @@
         const mins = Number(currentUser.minutesUsed || 0);
         const label = currentUser.isGuest ? 'DEMO' : (currentUser.plan || 'FREE').toUpperCase();
         els.quotaBadge.textContent = `${label} · ${mins.toFixed(1)}/60m`;
-        els.profileNameDisplay.textContent = currentUser.fullName || 'Usuario';
+        els.profileNameDisplay.textContent = currentUser.fullName || 'User';
         els.profileEmailDisplay.textContent = currentUser.email || '';
         els.profileMinutesText.textContent = `${mins.toFixed(1)} / 60 min`;
         const pct = Math.min(100, Math.max(2, (mins / 60) * 100));
@@ -516,10 +884,14 @@
       }
 
       function updateLanguageLabels() {
+        const t = UI_I18N[currentUiLang];
         const myMeta = LANG_META[myLang];
         const partnerMeta = LANG_META[partnerLang];
-        els.speakPartnerLabel.textContent = `Escuchar ${partnerMeta.name}`;
-        els.speakMeLabel.textContent = `Hablar ${myMeta.name}`;
+        const partnerName = partnerMeta.names[currentUiLang] || partnerMeta.names.es;
+        const myName = myMeta.names[currentUiLang] || myMeta.names.es;
+
+        els.speakPartnerLabel.textContent = `${t.listenAction} ${partnerName}`;
+        els.speakMeLabel.textContent = `${t.speakAction} ${myName}`;
         if (manualDir === 'me-to-partner') {
           els.manualDirBtn.textContent = `${myMeta.flag}→${partnerMeta.flag}`;
         } else {
@@ -548,28 +920,21 @@
         els.roomCodeBadge.textContent = roomCode;
         els.roomCodeInput.value = roomCode;
 
+        const isEmbeddedPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
+
         if (cfg && cfg.url && cfg.anonKey && window.supabase) {
           try {
             const cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-            const isRestrictedCanvas = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
-            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey, {
-              realtime: { params: { eventsPerSecond: 2 } }
-            });
+            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey);
             els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-            if (!isRestrictedCanvas) {
+            if (!isEmbeddedPreview) {
               subscribeRoomRealtime();
-            } else {
-              setupLocalBroadcastFallback();
             }
             return;
           } catch (e) {}
         }
 
         els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-        setupLocalBroadcastFallback();
-      }
-
-      function setupLocalBroadcastFallback() {
         if ('BroadcastChannel' in window) {
           broadcastChannel = new BroadcastChannel('meettranslate_room_' + roomCode);
           broadcastChannel.onmessage = (ev) => {
@@ -604,9 +969,7 @@
               }, true);
             })
             .subscribe();
-        } catch (err) {
-          setupLocalBroadcastFallback();
-        }
+        } catch (e) {}
       }
 
       function unlockAudio() {
@@ -668,6 +1031,7 @@
 
       function copyToClipboard(text, silent) {
         if (!text) return;
+        const t = UI_I18N[currentUiLang];
         try {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -677,7 +1041,7 @@
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-          if (!silent) showToast('📋 Copiado al portapapeles');
+          if (!silent) showToast(t.toastCopied);
         } catch (e) {}
       }
 
@@ -691,39 +1055,40 @@
           if (data && data.responseData && data.responseData.translatedText) {
             return data.responseData.translatedText;
           }
-        } catch (e) {
-          console.error('Error traduciendo:', e);
-        }
+        } catch (e) {}
         return `[${targetLang.toUpperCase()}] ${clean}`;
       }
 
       function renderMessageCard(msg, shouldSpeak) {
         if (document.getElementById('msg-' + msg.id)) return;
         conversationHistory.push(msg);
+        const t = UI_I18N[currentUiLang];
 
         const isMe = msg.role === 'me';
         const srcMeta = LANG_META[msg.sourceLang] || LANG_META.es;
         const tgtMeta = LANG_META[msg.targetLang] || LANG_META.en;
+        const srcName = srcMeta.names[currentUiLang] || srcMeta.names.es;
+        const tgtName = tgtMeta.names[currentUiLang] || tgtMeta.names.es;
 
         const card = document.createElement('div');
         card.id = 'msg-' + msg.id;
         card.className = isMe
-          ? 'msg-animate max-w-[88%] ml-auto rounded-3xl bg-indigo-50/90 border border-indigo-200/90 p-4 shadow-xs space-y-1.5'
-          : 'msg-animate max-w-[88%] mr-auto rounded-3xl bg-white border border-emerald-200/90 p-4 shadow-xs space-y-1.5';
+          ? 'msg-enter max-w-[88%] ml-auto rounded-3xl bg-indigo-50/90 border border-indigo-200 p-4 shadow-sm space-y-1.5'
+          : 'msg-enter max-w-[88%] mr-auto rounded-3xl bg-white border border-emerald-200 p-4 shadow-sm space-y-1.5';
 
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold ${isMe ? 'text-indigo-700' : 'text-emerald-700'}">
-            <span>${isMe ? `${srcMeta.flag} Tú (${srcMeta.name} → ${tgtMeta.name})` : `${srcMeta.flag} Interlocutor (${srcMeta.name} → ${tgtMeta.name})`}</span>
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold ${isMe ? 'text-indigo-700' : 'text-emerald-700'}">
+            <span>${isMe ? `${srcMeta.flag} ${t.youTag} (${srcName} → ${tgtName})` : `${srcMeta.flag} ${t.partnerTag} (${srcName} → ${tgtName})`}</span>
             <span class="text-slate-400 font-mono text-[10px]">${msg.timestamp}</span>
           </div>
           <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug"></p>
           <p class="text-xs text-slate-500 italic"></p>
           <div class="pt-1.5 flex items-center gap-2">
-            <button type="button" class="replay-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors">
-              🔊 Repetir
+            <button type="button" class="replay-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
+              ${t.replayBtn}
             </button>
-            <button type="button" class="copy-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors">
-              📋 Copiar
+            <button type="button" class="copy-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
+              ${t.copyBtn}
             </button>
           </div>
         `;
@@ -750,13 +1115,14 @@
       async function processUtterance(rawText, role) {
         const text = rawText.trim();
         if (!text) return;
+        const t = UI_I18N[currentUiLang];
 
         const sourceLang = role === 'me' ? myLang : partnerLang;
         const targetLang = role === 'me' ? partnerLang : myLang;
 
-        els.statusSubtitle.textContent = 'Traduciendo...';
+        els.statusSubtitle.textContent = t.translatingStatus;
         const translatedText = await translateText(text, sourceLang, targetLang);
-        els.statusSubtitle.textContent = continuousMode ? 'Escucha continua activa' : 'Listo para traducir en tiempo real';
+        els.statusSubtitle.textContent = continuousMode ? t.continuousActiveStatus : t.readyStatus;
 
         const msg = {
           id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 999),
@@ -773,7 +1139,7 @@
 
         if (role === 'me' && autoCopyEnabled) {
           copyToClipboard(translatedText, true);
-          showToast('📋 Traducción copiada al portapapeles');
+          showToast(t.toastAutoCopied);
         }
 
         if (supabaseClient) {
@@ -801,35 +1167,39 @@
         }
       }
 
-      async function startListening(role, isAutoRestart) {
-        unlockAudio();
-        requestWakeLock();
-
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-          showToast('⚠️ Este navegador (Firefox/Brave) no soporta voz web. Abre la web en Chrome o Edge.');
-          els.manualTextInput.focus();
-          return;
-        }
-
-        // Solicitar permiso explícito de hardware antes de iniciar SpeechRecognition
+      async function ensureMicPermission() {
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach(track => track.stop());
-            if (els.micPermissionStatus) els.micPermissionStatus.textContent = '✅ Micrófono autorizado y listo';
-          } catch (permErr) {
-            continuousMode = false;
-            updateContinuousUI();
-            stopListening();
-            const reason = permErr && permErr.name === 'NotFoundError'
-              ? '❌ No se detecta ningún micrófono conectado en el portátil.'
-              : '🔒 Permiso bloqueado en el navegador. Haz clic en el icono de ajustes junto a la URL y permite el Micrófono.';
-            if (els.micPermissionStatus) els.micPermissionStatus.textContent = reason;
-            showToast(reason);
-            els.manualTextInput.focus();
-            return;
+            return true;
+          } catch (err) {
+            return false;
           }
+        }
+        return true;
+      }
+
+      async function startListening(role, isAutoRestart) {
+        unlockAudio();
+        requestWakeLock();
+        const t = UI_I18N[currentUiLang];
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast(t.toastMicBlocked);
+          els.manualTextInput.focus();
+          return;
+        }
+
+        const hasPermission = await ensureMicPermission();
+        if (!hasPermission) {
+          continuousMode = false;
+          updateContinuousUI();
+          stopListening();
+          showToast(t.toastMicBlocked);
+          els.manualTextInput.focus();
+          return;
         }
 
         if (recognition) {
@@ -839,6 +1209,7 @@
         activeListeningRole = role;
         const langCode = role === 'me' ? myLang : partnerLang;
         const langMeta = LANG_META[langCode];
+        const langName = langMeta.names[currentUiLang] || langMeta.names.es;
 
         recognition = new SpeechRecognition();
         recognition.lang = langMeta.bcp47;
@@ -849,7 +1220,7 @@
 
         recognition.onstart = () => {
           els.liveBanner.classList.remove('hidden');
-          els.liveTranscriptText.textContent = `Escuchando ${langMeta.name} (${langMeta.flag})...`;
+          els.liveTranscriptText.textContent = `${t.listeningPrefix} ${langName} (${langMeta.flag})...`;
           if (role === 'partner') {
             els.speakPartnerBtn.classList.add('recording-ring', 'ring-2', 'ring-emerald-300');
             els.speakMeBtn.classList.remove('recording-ring', 'ring-2', 'ring-indigo-300');
@@ -869,7 +1240,7 @@
               interim += piece;
             }
           }
-          els.liveTranscriptText.textContent = finalTranscript || interim || `Escuchando ${langMeta.name}...`;
+          els.liveTranscriptText.textContent = finalTranscript || interim || `${t.listeningPrefix} ${langName}...`;
         };
 
         recognition.onerror = (event) => {
@@ -877,13 +1248,9 @@
             continuousMode = false;
             updateContinuousUI();
             stopListening();
-            const msg = event.error === 'service-not-allowed'
-              ? '⚠️ El servicio de voz está bloqueado en este navegador. Usa Google Chrome o Microsoft Edge.'
-              : '🔒 Micrófono bloqueado en la barra de direcciones. Actívalo junto a la URL y recarga.';
-            showToast(msg);
+            showToast(t.toastMicBlocked);
             els.manualTextInput.focus();
           } else if (event.error === 'no-speech' && continuousMode && role === 'partner') {
-            // Silencio normal en escucha continua
           } else if (!isAutoRestart) {
             stopListening();
           }
@@ -912,18 +1279,23 @@
       }
 
       function updateContinuousUI() {
+        const t = UI_I18N[currentUiLang];
         if (continuousMode) {
-          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all active:scale-95';
+          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95';
           els.continuousDot.className = 'w-2 h-2 rounded-full bg-white animate-ping';
-          els.statusSubtitle.textContent = 'Escucha continua activa';
+          els.statusSubtitle.textContent = t.continuousActiveStatus;
         } else {
-          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95';
+          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95';
           els.continuousDot.className = 'w-2 h-2 rounded-full bg-slate-400';
-          els.statusSubtitle.textContent = 'Listo para traducir en tiempo real';
+          els.statusSubtitle.textContent = t.readyStatus;
         }
       }
 
       // EVENTOS
+      els.uiLangSelector.addEventListener('change', (e) => {
+        applyUiTranslations(e.target.value, true);
+      });
+
       els.speakPartnerBtn.addEventListener('click', () => {
         if (activeListeningRole === 'partner') {
           stopListening();
@@ -961,11 +1333,9 @@
       els.autocopyToggleBtn.addEventListener('click', () => {
         autoCopyEnabled = !autoCopyEnabled;
         if (autoCopyEnabled) {
-          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
-          showToast('📋 Auto-copiar al portapapeles activado');
+          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
         } else {
           els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
-          showToast('Auto-copiar desactivado');
         }
       });
 
@@ -996,30 +1366,44 @@
 
       els.testVoiceBtn.addEventListener('click', () => {
         unlockAudio();
-        speakText('Audio activado y listo para traducir tu reunión.', myLang);
-        showToast('🔊 Probando salida de audio...');
+        const t = UI_I18N[currentUiLang];
+        speakText(t.testVoicePhrase, myLang);
+        showToast(t.toastTestVoice);
       });
 
       els.demoPartnerBtn.addEventListener('click', () => {
         unlockAudio();
-        processUtterance('Hello! Thanks for joining the meeting today. Shall we start with the project timeline?', 'partner');
+        const t = UI_I18N[currentUiLang];
+        processUtterance(t.demoPartnerPhrase, 'partner');
       });
 
       els.demoMeBtn.addEventListener('click', () => {
         unlockAudio();
-        processUtterance('Hola, muchas gracias. Sí, empecemos revisando los plazos de entrega.', 'me');
+        const t = UI_I18N[currentUiLang];
+        processUtterance(t.demoMePhrase, 'me');
       });
 
       els.exportChatBtn.addEventListener('click', () => {
+        const t = UI_I18N[currentUiLang];
         if (!conversationHistory.length) {
-          showToast('Aún no hay mensajes en la conversación');
+          showToast(t.toastNoHistory);
           return;
         }
-        const summary = conversationHistory.map(m => `[${m.timestamp}] ${m.role === 'me' ? 'Tú' : 'Interlocutor'}: ${m.originalText} -> ${m.translatedText}`).join('\n');
+        const summary = conversationHistory.map(m => `[${m.timestamp}] ${m.role === 'me' ? t.youTag : t.partnerTag}: ${m.originalText} -> ${m.translatedText}`).join('\n');
         copyToClipboard(summary, false);
       });
 
-      // Modales
+      els.requestMicBtn.addEventListener('click', async () => {
+        const t = UI_I18N[currentUiLang];
+        const ok = await ensureMicPermission();
+        if (ok) {
+          showToast(t.toastMicReady);
+          els.audioModal.classList.add('hidden');
+        } else {
+          showToast(t.toastMicBlocked);
+        }
+      });
+
       els.roomModalBtn.addEventListener('click', () => els.roomModal.classList.remove('hidden'));
       els.closeRoomModal.addEventListener('click', () => els.roomModal.classList.add('hidden'));
       els.applyRoomBtn.addEventListener('click', () => {
@@ -1029,54 +1413,27 @@
           els.roomCodeBadge.textContent = roomCode;
           initSupabaseAndRoom();
           els.roomModal.classList.add('hidden');
-          showToast('🔗 Conectado a sala ' + roomCode);
         }
       });
       els.newRoomCodeBtn.addEventListener('click', () => {
-        const code = 'MEET-' + Math.floor(100 + Math.random() * 900);
-        els.roomCodeInput.value = code;
+        els.roomCodeInput.value = 'MEET-' + Math.floor(100 + Math.random() * 900);
       });
       els.copyRoomLinkBtn.addEventListener('click', () => {
-        const shareUrl = `${window.location.origin}${window.location.pathname}#${roomCode}`;
+        const shareUrl = `${window.location.origin}${window.location.pathname}?lang=${currentUiLang}#${roomCode}`;
         copyToClipboard(shareUrl, false);
       });
 
       els.audioModalBtn.addEventListener('click', () => els.audioModal.classList.remove('hidden'));
       els.closeAudioModal.addEventListener('click', () => els.audioModal.classList.add('hidden'));
-      if (els.checkMicBtn) {
-        els.checkMicBtn.addEventListener('click', async () => {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            els.micPermissionStatus.textContent = '❌ Navegador sin acceso a micrófono.';
-            return;
-          }
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            stream.getTracks().forEach(t => t.stop());
-            els.micPermissionStatus.textContent = '✅ Micrófono autorizado correctamente';
-            showToast('✅ Micrófono desbloqueado y listo');
-          } catch (err) {
-            els.micPermissionStatus.textContent = '🔒 Bloqueado: habilítalo en el icono junto a la URL';
-            showToast('🔒 Habilita el micrófono en la barra de direcciones del navegador');
-          }
-        });
-      }
-      els.ttsEnabledCheckbox.addEventListener('change', (e) => {
-        ttsEnabled = e.target.checked;
-      });
-      els.speechRateSelect.addEventListener('change', (e) => {
-        speechRate = parseFloat(e.target.value) || 1.0;
-      });
+      els.ttsEnabledCheckbox.addEventListener('change', (e) => { ttsEnabled = e.target.checked; });
+      els.speechRateSelect.addEventListener('change', (e) => { speechRate = parseFloat(e.target.value) || 1.0; });
 
       els.profileModalBtn.addEventListener('click', () => els.profileModal.classList.remove('hidden'));
       els.closeProfileModal.addEventListener('click', () => els.profileModal.classList.add('hidden'));
       els.logoutBtn.addEventListener('click', () => {
-        try {
-          localStorage.removeItem(LOCAL_USER_STORAGE_KEY);
-        } catch (e) {}
-        if (supabaseClient) {
-          supabaseClient.auth.signOut().catch(() => {});
-        }
-        safeNavigate('login.html');
+        try { localStorage.removeItem(LOCAL_USER_STORAGE_KEY); } catch (e) {}
+        if (supabaseClient) supabaseClient.auth.signOut().catch(() => {});
+        safeNavigate(`login.html?lang=${currentUiLang}`);
       });
 
       if (initUserSession()) {
