@@ -82,18 +82,30 @@
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-        <a href="#como-funciona" class="hover:text-indigo-600 transition-colors">Cómo funciona</a>
-        <a href="#escenarios" class="hover:text-indigo-600 transition-colors">Escenarios de uso</a>
-        <a href="#planes" class="hover:text-indigo-600 transition-colors">Planes</a>
+        <a href="#como-funciona" data-i18n="nav_how" class="hover:text-indigo-600 transition-colors">Cómo funciona</a>
+        <a href="#escenarios" data-i18n="nav_scenarios" class="hover:text-indigo-600 transition-colors">Escenarios de uso</a>
+        <a href="#planes" data-i18n="nav_plans" class="hover:text-indigo-600 transition-colors">Planes</a>
       </nav>
 
-      <div id="header-auth-actions" class="flex items-center gap-2.5">
-        <a href="login.html?mode=login" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
-          Iniciar sesión
-        </a>
-        <a href="login.html?mode=signup" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all active:scale-95">
-          Empezar gratis
-        </a>
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Selector de idioma de la Landing -->
+        <select id="landing-lang-select" aria-label="Idioma de la página" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-base leading-none text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors">
+          <option value="es">🇪🇸</option>
+          <option value="en">🇺🇸</option>
+          <option value="fr">🇫🇷</option>
+          <option value="de">🇩🇪</option>
+          <option value="pt">🇧🇷</option>
+          <option value="it">🇮🇹</option>
+        </select>
+
+        <div id="header-auth-actions" class="flex items-center gap-2">
+          <a href="login.html?mode=login" data-i18n="nav_login" class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+            Iniciar sesión
+          </a>
+          <a href="login.html?mode=signup" data-i18n="nav_signup" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all active:scale-95">
+            Empezar gratis
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -109,22 +121,22 @@
         <div class="lg:col-span-6 text-center lg:text-left space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold shadow-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>60 minutos gratis cada mes · Listo en 10 segundos</span>
+            <span data-i18n="hero_badge">60 minutos gratis cada mes · Listo en 10 segundos</span>
           </div>
 
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-            Participa en reuniones en inglés <span class="text-indigo-600">sin barreras de idioma</span>
+          <h1 data-i18n-html="hero_title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Participa en reuniones internacionales <span class="text-indigo-600">sin barreras de idioma</span>
           </h1>
 
-          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Escucha lo que dicen en tiempo real traducido al español por texto y voz, y responde en tu idioma para que la otra persona reciba tu mensaje traducido al instante.
+          <p data-i18n="hero_subtitle" class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            Escucha lo que dicen en tiempo real traducido a tu idioma por texto y voz, y responde hablando para que la otra persona reciba tu mensaje traducido al instante.
           </p>
 
           <div class="pt-1 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-            <a href="login.html?mode=signup" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 active:scale-95 text-center">
+            <a id="hero-signup-link" href="login.html?mode=signup" data-i18n="hero_cta_primary" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 active:scale-95 text-center">
               Crear cuenta gratis &rarr;
             </a>
-            <a href="meettranslate.html?guest=1" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 active:scale-95 text-center">
+            <a href="meettranslate.html?guest=1" data-i18n="hero_cta_secondary" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 active:scale-95 text-center">
               Probar demo en vivo
             </a>
           </div>
@@ -133,11 +145,11 @@
           <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-slate-500">
             <div class="flex items-center gap-1.5">
               <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">✓</span>
-              <span>Windows, Mac, iPhone y Android</span>
+              <span data-i18n="hero_trust_1">Windows, Mac, iPhone y Android</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">✓</span>
-              <span>6 idiomas bidireccionales</span>
+              <span data-i18n="hero_trust_2">6 idiomas bidireccionales</span>
             </div>
           </div>
         </div>
@@ -151,47 +163,43 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                <span class="ml-1.5 text-xs font-bold text-slate-500">Flujo de Traducción Simultánea</span>
+                <span data-i18n="card_flow_title" class="ml-1.5 text-xs font-bold text-slate-500">Flujo de Traducción Simultánea</span>
               </div>
               <!-- Ondas de voz animadas -->
               <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70">
                 <span class="w-1 h-3 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0s"></span>
                 <span class="w-1 h-4 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0.2s"></span>
                 <span class="w-1 h-2.5 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0.4s"></span>
-                <span class="ml-1 text-[11px] font-bold text-emerald-700">En vivo</span>
+                <span data-i18n="card_live_badge" class="ml-1 text-[11px] font-bold text-emerald-700">En vivo</span>
               </div>
             </div>
 
-            <!-- Esquema SVG explicativo: Interlocutor -> IA Traductora -> Tú -->
+            <!-- Esquema SVG explicativo -->
             <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/70">
-              <svg viewBox="0 0 460 115" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama explicativo de traducción bidireccional entre inglés y español">
-                <!-- Nodo Izquierdo: Interlocutor Inglés -->
+              <svg viewBox="0 0 460 115" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama explicativo de traducción bidireccional">
                 <rect x="8" y="14" width="128" height="86" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
                 <circle cx="42" cy="44" r="14" fill="#ECFDF5" />
-                <text x="42" y="49" text-anchor="middle" font-size="14">🇺🇸</text>
-                <text x="64" y="42" fill="#0F172A" font-size="11" font-weight="800">Interlocutor</text>
-                <text x="64" y="56" fill="#059669" font-size="10" font-weight="700">Habla Inglés</text>
+                <text x="42" y="49" text-anchor="middle" font-size="14">🌍</text>
+                <text id="svg-partner-title" x="64" y="42" fill="#0F172A" font-size="11" font-weight="800">Interlocutor</text>
+                <text id="svg-partner-sub" x="64" y="56" fill="#059669" font-size="10" font-weight="700">Otro idioma</text>
                 <rect x="22" y="72" width="100" height="16" rx="8" fill="#D1FAE5" />
-                <text x="72" y="83" text-anchor="middle" fill="#065F46" font-size="9" font-weight="700">🎙️ Captura de voz</text>
+                <text id="svg-partner-pill" x="72" y="83" text-anchor="middle" fill="#065F46" font-size="9" font-weight="700">🎙️ Captura de voz</text>
 
-                <!-- Líneas animadas de conexión -->
                 <path d="M138 44 H188" stroke="#10B981" stroke-width="2.5" class="dash-animated" />
                 <path d="M272 72 H322" stroke="#4F46E5" stroke-width="2.5" class="dash-animated" />
 
-                <!-- Nodo Central: Motor MeetTranslate -->
                 <rect x="190" y="20" width="80" height="74" rx="18" fill="#4F46E5" />
                 <text x="230" y="51" text-anchor="middle" fill="#FFFFFF" font-size="18">⚡</text>
-                <text x="230" y="68" text-anchor="middle" fill="#E0E7FF" font-size="9.5" font-weight="800">Traducción</text>
+                <text id="svg-engine-title" x="230" y="68" text-anchor="middle" fill="#E0E7FF" font-size="9.5" font-weight="800">Traducción</text>
                 <text x="230" y="80" text-anchor="middle" fill="#C7D2FE" font-size="8.5" font-weight="600">&lt; 1 seg</text>
 
-                <!-- Nodo Derecho: Tú en Español -->
                 <rect x="324" y="14" width="128" height="86" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
                 <circle cx="358" cy="44" r="14" fill="#EEF2FF" />
-                <text x="358" y="49" text-anchor="middle" font-size="14">🇪🇸</text>
-                <text x="380" y="42" fill="#0F172A" font-size="11" font-weight="800">Tú respondes</text>
-                <text x="380" y="56" fill="#4F46E5" font-size="10" font-weight="700">En Español</text>
+                <text x="358" y="49" text-anchor="middle" font-size="14">💬</text>
+                <text id="svg-you-title" x="380" y="42" fill="#0F172A" font-size="11" font-weight="800">Tú respondes</text>
+                <text id="svg-you-sub" x="380" y="56" fill="#4F46E5" font-size="10" font-weight="700">Tu idioma</text>
                 <rect x="338" y="72" width="100" height="16" rx="8" fill="#E0E7FF" />
-                <text x="388" y="83" text-anchor="middle" fill="#3730A3" font-size="9" font-weight="700">🔊 Texto + Audio</text>
+                <text id="svg-you-pill" x="388" y="83" text-anchor="middle" fill="#3730A3" font-size="9" font-weight="700">🔊 Texto + Audio</text>
               </svg>
             </div>
 
@@ -199,20 +207,20 @@
             <div class="space-y-3">
               <div class="animate-float rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-3.5">
                 <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 mb-1">
-                  <span>🇺🇸 Escuchas en Español (Texto + Auriculares)</span>
+                  <span data-i18n="bubble1_header">🌍 Escuchas traducido (Texto + Auriculares)</span>
                   <span>10:14</span>
                 </div>
-                <p class="text-sm font-extrabold text-slate-900">«¿Podemos revisar el presupuesto antes del viernes?»</p>
+                <p data-i18n="bubble1_translated" class="text-sm font-extrabold text-slate-900">«¿Podemos revisar el presupuesto antes del viernes?»</p>
                 <p class="text-xs text-slate-500 mt-0.5 italic">"Can we review the budget before Friday?"</p>
               </div>
 
               <div class="animate-float-delayed rounded-2xl bg-indigo-50/85 border border-indigo-200/80 p-3.5 ml-5">
                 <div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 mb-1">
-                  <span>🇪🇸 Respondes en Español &rarr; Envías en Inglés</span>
-                  <span>📋 Copiado</span>
+                  <span data-i18n="bubble2_header">💬 Respondes en tu idioma &rarr; Envías traducido</span>
+                  <span data-i18n="bubble2_copied">📋 Copiado</span>
                 </div>
                 <p class="text-sm font-extrabold text-slate-900">«Yes, I will send you the updated proposal today.»</p>
-                <p class="text-xs text-slate-500 mt-0.5 italic">"Sí, te enviaré la propuesta actualizada hoy mismo."</p>
+                <p data-i18n="bubble2_original" class="text-xs text-slate-500 mt-0.5 italic">"Sí, te enviaré la propuesta actualizada hoy mismo."</p>
               </div>
             </div>
           </div>
@@ -224,9 +232,9 @@
     <section id="como-funciona" class="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70">
       <div class="max-w-6xl mx-auto space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-3 reveal-on-scroll">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Proceso en 3 pasos</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Diseñado para que te centres en la reunión, no en el idioma</h2>
-          <p class="text-sm sm:text-base text-slate-600">
+          <span data-i18n="how_eyebrow" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Proceso en 3 pasos</span>
+          <h2 data-i18n="how_title" class="text-2xl sm:text-4xl font-extrabold text-slate-900">Diseñado para que te centres en la reunión, no en el idioma</h2>
+          <p data-i18n="how_subtitle" class="text-sm sm:text-base text-slate-600">
             Sin configuraciones complicadas. Abre la aplicación en tu ordenador o móvil y empieza a conversar.
           </p>
         </div>
@@ -235,7 +243,6 @@
           <!-- Paso 1 -->
           <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
             <div class="rounded-2xl bg-emerald-50/90 border border-emerald-100 p-4 flex items-center justify-center">
-              <!-- Ilustración SVG Paso 1: Escucha continua -->
               <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
                 <rect x="25" y="18" width="170" height="74" rx="14" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" />
                 <circle cx="62" cy="55" r="20" fill="#10B981" />
@@ -247,46 +254,44 @@
             </div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
               <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">1</span>
-              <span>Escucha continua manos libres</span>
+              <span data-i18n="step1_badge">Escucha continua manos libres</span>
             </div>
-            <h3 class="text-lg font-extrabold text-slate-900">Captura automática de voz</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Activa el interruptor de <strong>Escucha Continua</strong>. Cada frase de tu interlocutor se transcribe y traduce al español en tiempo real sin que pulses ningún botón.
+            <h3 data-i18n="step1_title" class="text-lg font-extrabold text-slate-900">Captura automática de voz</h3>
+            <p data-i18n-html="step1_desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Activa el interruptor de <strong>Escucha Continua</strong>. Cada frase de tu interlocutor se transcribe y traduce a tu idioma en tiempo real sin pulsar botones.
             </p>
           </div>
 
           <!-- Paso 2 -->
           <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
             <div class="rounded-2xl bg-indigo-50/90 border border-indigo-100 p-4 flex items-center justify-center">
-              <!-- Ilustración SVG Paso 2: Respuesta y auto-copiado -->
               <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
                 <rect x="20" y="16" width="115" height="44" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" />
-                <text x="34" y="35" fill="#4F46E5" font-size="9.5" font-weight="800">🇪🇸 Hablas Español</text>
+                <text id="svg-step2-in" x="34" y="35" fill="#4F46E5" font-size="9.5" font-weight="800">🎙️ Tu idioma</text>
                 <rect x="34" y="42" width="82" height="7" rx="3.5" fill="#E0E7FF" />
 
                 <rect x="85" y="52" width="115" height="44" rx="12" fill="#4F46E5" />
-                <text x="99" y="71" fill="#FFFFFF" font-size="9.5" font-weight="800">🇺🇸 Sale en Inglés</text>
-                <text x="99" y="84" fill="#C7D2FE" font-size="8.5" font-weight="600">🔊 Voz + 📋 Portapapeles</text>
+                <text id="svg-step2-out" x="99" y="71" fill="#FFFFFF" font-size="9.5" font-weight="800">🌍 Traducido</text>
+                <text id="svg-step2-sub" x="99" y="84" fill="#C7D2FE" font-size="8.5" font-weight="600">🔊 Voz + 📋 Copiado</text>
               </svg>
             </div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-700">
               <span class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">2</span>
-              <span>Respuesta instantánea</span>
+              <span data-i18n="step2_badge">Respuesta instantánea</span>
             </div>
-            <h3 class="text-lg font-extrabold text-slate-900">Habla o escribe en español</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Pulsa <strong>Hablar Español</strong> o usa el teclado. La app lo traduce al inglés, lo lee en voz alta y lo copia al portapapeles para pegarlo en el chat de la reunión.
+            <h3 data-i18n="step2_title" class="text-lg font-extrabold text-slate-900">Habla o escribe en tu idioma</h3>
+            <p data-i18n-html="step2_desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pulsa <strong>Hablar</strong> o usa el teclado. La app lo traduce al idioma de la reunión, lo lee en voz alta y lo copia al portapapeles para pegarlo en el chat.
             </p>
           </div>
 
           <!-- Paso 3 -->
           <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
             <div class="rounded-2xl bg-sky-50/90 border border-sky-100 p-4 flex items-center justify-center">
-              <!-- Ilustración SVG Paso 3: Dos móviles sincronizados -->
               <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
                 <rect x="36" y="14" width="54" height="82" rx="11" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
                 <text x="63" y="48" text-anchor="middle" font-size="16">📱</text>
-                <text x="63" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Móvil A (ES)</text>
+                <text x="63" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Device A</text>
 
                 <path d="M94 55 H126" stroke="#0284C7" stroke-width="2.5" class="dash-animated" />
                 <circle cx="110" cy="55" r="10" fill="#0284C7" />
@@ -294,15 +299,15 @@
 
                 <rect x="130" y="14" width="54" height="82" rx="11" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
                 <text x="157" y="48" text-anchor="middle" font-size="16">📱</text>
-                <text x="157" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Móvil B (EN)</text>
+                <text x="157" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Device B</text>
               </svg>
             </div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-700">
               <span class="w-6 h-6 rounded-full bg-sky-100 flex items-center justify-center">3</span>
-              <span>Salas sincronizadas</span>
+              <span data-i18n="step3_badge">Salas sincronizadas</span>
             </div>
-            <h3 class="text-lg font-extrabold text-slate-900">Conecta 2 dispositivos en vivo</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 data-i18n="step3_title" class="text-lg font-extrabold text-slate-900">Conecta 2 dispositivos en vivo</h3>
+            <p data-i18n-html="step3_desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Comparte tu código de sala (ej. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Cada participante ve y escucha la traducción directamente en su móvil.
             </p>
           </div>
@@ -314,8 +319,8 @@
     <section id="escenarios" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#fafafc]">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Versatilidad total</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Adaptado a tu forma de trabajar</h2>
+          <span data-i18n="scen_eyebrow" class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Versatilidad total</span>
+          <h2 data-i18n="scen_title" class="text-2xl sm:text-4xl font-extrabold text-slate-900">Adaptado a tu forma de trabajar</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -323,19 +328,19 @@
           <div class="reveal-on-scroll rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-extrabold">💻 Windows y macOS</span>
+                <span data-i18n="scen1_badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-extrabold">💻 Windows y macOS</span>
                 <span class="text-xs font-semibold text-slate-400">Zoom · Meet · Teams</span>
               </div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Videollamadas profesionales sin estrés</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">
+              <h3 data-i18n="scen1_title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Videollamadas profesionales sin estrés</h3>
+              <p data-i18n-html="scen1_desc" class="text-sm text-slate-600 leading-relaxed">
                 Úsalo en una pestaña junto a tu videollamada o conecta cables virtuales gratuitos (<strong>VB-Cable</strong> en Windows / <strong>BlackHole</strong> en Mac) para capturar el audio interno con claridad cristalina.
               </p>
             </div>
             <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md">🖥️</div>
               <div class="text-xs text-slate-600">
-                <strong class="text-slate-900 block">Auto-copiado inteligente incluido</strong>
-                Cada respuesta que dices en español se copia sola lista para hacer <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">Ctrl+V</kbd> en el chat.
+                <strong data-i18n="scen1_box_title" class="text-slate-900 block">Auto-copiado inteligente incluido</strong>
+                <span data-i18n="scen1_box_desc">Cada respuesta que dices se copia sola lista para pegar en el chat de la reunión.</span>
               </div>
             </div>
           </div>
@@ -344,19 +349,19 @@
           <div class="reveal-on-scroll rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">📱 iPhone y Android</span>
+                <span data-i18n="scen2_badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">📱 iPhone y Android</span>
                 <span class="text-xs font-semibold text-slate-400">App Web Instalable (PWA)</span>
               </div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tu intérprete de bolsillo en cualquier lugar</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">
+              <h3 data-i18n="scen2_title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Tu intérprete de bolsillo en cualquier lugar</h3>
+              <p data-i18n="scen2_desc" class="text-sm text-slate-600 leading-relaxed">
                 Añádelo a la pantalla de inicio de tu iPhone o Android desde Safari o Chrome. Funciona a pantalla completa, evita que se apague la pantalla y te permite descargar el acta al terminar.
               </p>
             </div>
             <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md">🎧</div>
               <div class="text-xs text-slate-600">
-                <strong class="text-slate-900 block">Compatible con auriculares Bluetooth</strong>
-                Escucha la traducción en español directamente en tu oído mientras lees la transcripción en pantalla.
+                <strong data-i18n="scen2_box_title" class="text-slate-900 block">Compatible con auriculares Bluetooth</strong>
+                <span data-i18n="scen2_box_desc">Escucha la traducción directamente en tu oído mientras lees la transcripción en pantalla.</span>
               </div>
             </div>
           </div>
@@ -368,26 +373,26 @@
     <section id="planes" class="py-16 sm:py-24 px-4 sm:px-6 bg-white border-t border-slate-200/80">
       <div class="max-w-4xl mx-auto space-y-10">
         <div class="text-center space-y-2 reveal-on-scroll">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Empieza hoy</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Planes sencillos y transparentes</h2>
-          <p class="text-sm text-slate-600">Regístrate gratis sin tarjeta de crédito y comienza a traducir tus reuniones.</p>
+          <span data-i18n="plans_eyebrow" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Empieza hoy</span>
+          <h2 data-i18n="plans_title" class="text-2xl sm:text-4xl font-extrabold text-slate-900">Planes sencillos y transparentes</h2>
+          <p data-i18n="plans_subtitle" class="text-sm text-slate-600">Regístrate gratis sin tarjeta de crédito y comienza a traducir tus reuniones.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
           <!-- Plan Free -->
           <div class="reveal-on-scroll p-7 sm:p-8 rounded-3xl bg-[#fafafc] border border-slate-200 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
-              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">PLAN GRATUITO</span>
-              <div class="text-4xl font-extrabold text-slate-900">0 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
-              <p class="text-xs text-slate-500">Perfecto para reuniones semanales y uso diario.</p>
+              <span data-i18n="plan_free_badge" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">PLAN GRATUITO</span>
+              <div class="text-4xl font-extrabold text-slate-900">0 € <span data-i18n="plan_per_month" class="text-sm font-medium text-slate-500">/ mes</span></div>
+              <p data-i18n="plan_free_sub" class="text-xs text-slate-500">Perfecto para reuniones semanales y uso diario.</p>
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2">
-                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 60 minutos/mes de traducción en vivo</li>
-                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 6 idiomas incluidos (ES, EN, FR, DE, PT, IT)</li>
-                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Modo escucha continua y salas compartidas</li>
-                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Copia instantánea del acta de reunión</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan_free_f1">60 minutos/mes de traducción en vivo</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan_free_f2">6 idiomas incluidos (ES, EN, FR, DE, PT, IT)</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan_free_f3">Modo escucha continua y salas compartidas</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan_free_f4">Copia instantánea del acta de reunión</span></li>
               </ul>
             </div>
-            <a href="login.html?mode=signup" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-center text-sm font-extrabold transition-all active:scale-95">
+            <a href="login.html?mode=signup" data-i18n="plan_free_cta" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-center text-sm font-extrabold transition-all active:scale-95">
               Crear cuenta gratis
             </a>
           </div>
@@ -397,18 +402,18 @@
             <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <span class="inline-block px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">MEETTRANSLATE PRO</span>
-                <span class="text-[11px] font-bold text-indigo-600">PRÓXIMAMENTE</span>
+                <span data-i18n="plan_pro_soon" class="text-[11px] font-bold text-indigo-600">PRÓXIMAMENTE</span>
               </div>
-              <div class="text-4xl font-extrabold text-slate-900">9,99 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
-              <p class="text-xs text-slate-500">Para profesionales con reuniones internacionales diarias.</p>
+              <div class="text-4xl font-extrabold text-slate-900">9,99 € <span data-i18n="plan_per_month" class="text-sm font-medium text-slate-500">/ mes</span></div>
+              <p data-i18n="plan_pro_sub" class="text-xs text-slate-500">Para profesionales con reuniones internacionales diarias.</p>
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2">
-                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Minutos ilimitados en videollamadas</li>
-                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Voces neuronales con entonación natural</li>
-                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Resúmenes automáticos con IA al finalizar</li>
-                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Historial guardado en la nube</li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> <span data-i18n="plan_pro_f1">Minutos ilimitados en videollamadas</span></li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> <span data-i18n="plan_pro_f2">Voces neuronales con entonación natural</span></li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> <span data-i18n="plan_pro_f3">Resúmenes automáticos con IA al finalizar</span></li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> <span data-i18n="plan_pro_f4">Historial guardado en la nube</span></li>
               </ul>
             </div>
-            <a href="login.html?mode=signup" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-extrabold shadow-lg shadow-indigo-600/20 transition-all active:scale-95">
+            <a href="login.html?mode=signup" data-i18n="plan_pro_cta" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-extrabold shadow-lg shadow-indigo-600/20 transition-all active:scale-95">
               Unirme al acceso anticipado
             </a>
           </div>
@@ -421,17 +426,577 @@
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2 font-bold text-slate-700">
         <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-        <span>MeetTranslate Pro · Comunicación global sin barreras</span>
+        <span data-i18n="footer_tagline">MeetTranslate Pro · Comunicación global sin barreras</span>
       </div>
       <div class="flex items-center gap-5 font-semibold">
-        <a href="login.html" class="hover:text-indigo-600 transition-colors">Iniciar sesión</a>
-        <a href="meettranslate.html?guest=1" class="hover:text-indigo-600 transition-colors">Probar Demo</a>
+        <a href="login.html" data-i18n="nav_login" class="hover:text-indigo-600 transition-colors">Iniciar sesión</a>
+        <a href="meettranslate.html?guest=1" data-i18n="footer_demo" class="hover:text-indigo-600 transition-colors">Probar Demo</a>
       </div>
     </div>
   </footer>
 
   <script>
     (function () {
+      const LANDING_LANG_STORAGE_KEY = 'meettranslate_landing_lang_v1';
+
+      const TRANSLATIONS = {
+        es: {
+          page_title: 'MeetTranslate Pro · Traductor de Voz en Tiempo Real para Reuniones',
+          nav_how: 'Cómo funciona',
+          nav_scenarios: 'Escenarios de uso',
+          nav_plans: 'Planes',
+          nav_login: 'Iniciar sesión',
+          nav_signup: 'Empezar gratis',
+          hero_badge: '60 minutos gratis cada mes · Listo en 10 segundos',
+          hero_title: 'Participa en reuniones internacionales <span class="text-indigo-600">sin barreras de idioma</span>',
+          hero_subtitle: 'Escucha lo que dicen en tiempo real traducido a tu idioma por texto y voz, y responde hablando para que la otra persona reciba tu mensaje traducido al instante.',
+          hero_cta_primary: 'Crear cuenta gratis →',
+          hero_cta_secondary: 'Probar demo en vivo',
+          hero_trust_1: 'Windows, Mac, iPhone y Android',
+          hero_trust_2: '6 idiomas bidireccionales',
+          card_flow_title: 'Flujo de Traducción Simultánea',
+          card_live_badge: 'En vivo',
+          svg_partner_title: 'Interlocutor',
+          svg_partner_sub: 'Otro idioma',
+          svg_partner_pill: '🎙️ Captura de voz',
+          svg_engine_title: 'Traducción',
+          svg_you_title: 'Tú respondes',
+          svg_you_sub: 'Tu idioma',
+          svg_you_pill: '🔊 Texto + Audio',
+          bubble1_header: '🌍 Escuchas traducido (Texto + Auriculares)',
+          bubble1_translated: '«¿Podemos revisar el presupuesto antes del viernes?»',
+          bubble2_header: '💬 Respondes en tu idioma → Envías traducido',
+          bubble2_copied: '📋 Copiado',
+          bubble2_original: '"Sí, te enviaré la propuesta actualizada hoy mismo."',
+          how_eyebrow: 'Proceso en 3 pasos',
+          how_title: 'Diseñado para que te centres en la reunión, no en el idioma',
+          how_subtitle: 'Sin configuraciones complicadas. Abre la aplicación en tu ordenador o móvil y empieza a conversar.',
+          step1_badge: 'Escucha continua manos libres',
+          step1_title: 'Captura automática de voz',
+          step1_desc: 'Activa el interruptor de <strong>Escucha Continua</strong>. Cada frase de tu interlocutor se transcribe y traduce a tu idioma en tiempo real sin pulsar botones.',
+          svg_step2_in: '🎙️ Tu idioma',
+          svg_step2_out: '🌍 Traducido',
+          svg_step2_sub: '🔊 Voz + 📋 Copiado',
+          step2_badge: 'Respuesta instantánea',
+          step2_title: 'Habla o escribe en tu idioma',
+          step2_desc: 'Pulsa <strong>Hablar</strong> o usa el teclado. La app lo traduce al idioma de la reunión, lo lee en voz alta y lo copia al portapapeles para pegarlo en el chat.',
+          step3_badge: 'Salas sincronizadas',
+          step3_title: 'Conecta 2 dispositivos en vivo',
+          step3_desc: 'Comparte tu código de sala (ej. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Cada participante ve y escucha la traducción directamente en su móvil.',
+          scen_eyebrow: 'Versatilidad total',
+          scen_title: 'Adaptado a tu forma de trabajar',
+          scen1_badge: '💻 Windows y macOS',
+          scen1_title: 'Videollamadas profesionales sin estrés',
+          scen1_desc: 'Úsalo en una pestaña junto a tu videollamada o conecta cables virtuales gratuitos (<strong>VB-Cable</strong> en Windows / <strong>BlackHole</strong> en Mac) para capturar el audio interno con claridad cristalina.',
+          scen1_box_title: 'Auto-copiado inteligente incluido',
+          scen1_box_desc: 'Cada respuesta que dices se copia sola lista para pegar en el chat de la reunión.',
+          scen2_badge: '📱 iPhone y Android',
+          scen2_title: 'Tu intérprete de bolsillo en cualquier lugar',
+          scen2_desc: 'Añádelo a la pantalla de inicio de tu iPhone o Android desde Safari o Chrome. Funciona a pantalla completa, evita que se apague la pantalla y te permite descargar el acta al terminar.',
+          scen2_box_title: 'Compatible con auriculares Bluetooth',
+          scen2_box_desc: 'Escucha la traducción directamente en tu oído mientras lees la transcripción en pantalla.',
+          plans_eyebrow: 'Empieza hoy',
+          plans_title: 'Planes sencillos y transparentes',
+          plans_subtitle: 'Regístrate gratis sin tarjeta de crédito y comienza a traducir tus reuniones.',
+          plan_free_badge: 'PLAN GRATUITO',
+          plan_per_month: '/ mes',
+          plan_free_sub: 'Perfecto para reuniones semanales y uso diario.',
+          plan_free_f1: '60 minutos/mes de traducción en vivo',
+          plan_free_f2: '6 idiomas incluidos (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Modo escucha continua y salas compartidas',
+          plan_free_f4: 'Copia instantánea del acta de reunión',
+          plan_free_cta: 'Crear cuenta gratis',
+          plan_pro_soon: 'PRÓXIMAMENTE',
+          plan_pro_sub: 'Para profesionales con reuniones internacionales diarias.',
+          plan_pro_f1: 'Minutos ilimitados en videollamadas',
+          plan_pro_f2: 'Voces neuronales con entonación natural',
+          plan_pro_f3: 'Resúmenes automáticos con IA al finalizar',
+          plan_pro_f4: 'Historial guardado en la nube',
+          plan_pro_cta: 'Unirme al acceso anticipado',
+          footer_tagline: 'MeetTranslate Pro · Comunicación global sin barreras',
+          footer_demo: 'Probar Demo',
+          open_translator: 'Abrir Traductor'
+        },
+        en: {
+          page_title: 'MeetTranslate Pro · Real-Time Voice Translator for Meetings',
+          nav_how: 'How it works',
+          nav_scenarios: 'Use cases',
+          nav_plans: 'Pricing',
+          nav_login: 'Sign in',
+          nav_signup: 'Start for free',
+          hero_badge: '60 free minutes every month · Ready in 10 seconds',
+          hero_title: 'Join international meetings <span class="text-indigo-600">with zero language barriers</span>',
+          hero_subtitle: 'Hear what others say translated into your language in real time via text and voice, and reply by speaking so they receive your message translated instantly.',
+          hero_cta_primary: 'Create free account →',
+          hero_cta_secondary: 'Try live demo',
+          hero_trust_1: 'Windows, Mac, iPhone & Android',
+          hero_trust_2: '6 bidirectional languages',
+          card_flow_title: 'Simultaneous Translation Flow',
+          card_live_badge: 'Live',
+          svg_partner_title: 'Speaker',
+          svg_partner_sub: 'Other language',
+          svg_partner_pill: '🎙️ Voice capture',
+          svg_engine_title: 'Translation',
+          svg_you_title: 'You reply',
+          svg_you_sub: 'Your language',
+          svg_you_pill: '🔊 Text + Audio',
+          bubble1_header: '🌍 You hear translated (Text + Headphones)',
+          bubble1_translated: '«Can we review the budget before Friday?»',
+          bubble2_header: '💬 You reply in your language → Sent translated',
+          bubble2_copied: '📋 Copied',
+          bubble2_original: '"Yes, I will send you the updated proposal today."',
+          how_eyebrow: '3-step process',
+          how_title: 'Built so you focus on the meeting, not the language',
+          how_subtitle: 'No complex setup. Open the app on your laptop or phone and start talking.',
+          step1_badge: 'Hands-free continuous listening',
+          step1_title: 'Automatic voice capture',
+          step1_desc: 'Turn on <strong>Continuous Listening</strong>. Every sentence spoken by your partner is transcribed and translated into your language in real time without pressing buttons.',
+          svg_step2_in: '🎙️ Your language',
+          svg_step2_out: '🌍 Translated',
+          svg_step2_sub: '🔊 Voice + 📋 Copied',
+          step2_badge: 'Instant reply',
+          step2_title: 'Speak or type in your language',
+          step2_desc: 'Press <strong>Speak</strong> or use your keyboard. The app translates it into the meeting language, reads it aloud, and copies it to your clipboard ready to paste in chat.',
+          step3_badge: 'Synced rooms',
+          step3_title: 'Connect 2 devices live',
+          step3_desc: 'Share your room code (e.g. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Each participant sees and hears the translation directly on their phone.',
+          scen_eyebrow: 'Total versatility',
+          scen_title: 'Adapted to the way you work',
+          scen1_badge: '💻 Windows & macOS',
+          scen1_title: 'Stress-free professional video calls',
+          scen1_desc: 'Use it in a browser tab alongside your call or connect free virtual audio cables (<strong>VB-Cable</strong> on Windows / <strong>BlackHole</strong> on Mac) to capture internal call audio cleanly.',
+          scen1_box_title: 'Smart auto-copy included',
+          scen1_box_desc: 'Every reply you speak is automatically copied and ready to paste into the meeting chat.',
+          scen2_badge: '📱 iPhone & Android',
+          scen2_title: 'Your pocket interpreter anywhere',
+          scen2_desc: 'Add it to your iPhone or Android home screen from Safari or Chrome. Works full-screen, keeps your screen awake, and lets you export meeting notes when done.',
+          scen2_box_title: 'Bluetooth headset ready',
+          scen2_box_desc: 'Hear the translation directly in your ear while reading the live transcript on screen.',
+          plans_eyebrow: 'Start today',
+          plans_title: 'Simple, transparent pricing',
+          plans_subtitle: 'Sign up free with no credit card required and start translating your meetings.',
+          plan_free_badge: 'FREE PLAN',
+          plan_per_month: '/ month',
+          plan_free_sub: 'Ideal for weekly meetings and everyday conversations.',
+          plan_free_f1: '60 minutes/month of live translation',
+          plan_free_f2: '6 languages included (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Continuous listening mode & shared rooms',
+          plan_free_f4: 'Instant meeting transcript copy',
+          plan_free_cta: 'Create free account',
+          plan_pro_soon: 'COMING SOON',
+          plan_pro_sub: 'For professionals with daily international calls.',
+          plan_pro_f1: 'Unlimited minutes on video calls',
+          plan_pro_f2: 'Neural voices with natural intonation',
+          plan_pro_f3: 'Automatic AI meeting summaries',
+          plan_pro_f4: 'Cloud-saved conversation history',
+          plan_pro_cta: 'Join early access',
+          footer_tagline: 'MeetTranslate Pro · Global communication without barriers',
+          footer_demo: 'Try Demo',
+          open_translator: 'Open Translator'
+        },
+        fr: {
+          page_title: 'MeetTranslate Pro · Traducteur Vocal en Temps Réel pour Réunions',
+          nav_how: 'Comment ça marche',
+          nav_scenarios: 'Cas d’usage',
+          nav_plans: 'Tarifs',
+          nav_login: 'Connexion',
+          nav_signup: 'Commencer gratuitement',
+          hero_badge: '60 minutes gratuites chaque mois · Prêt en 10 secondes',
+          hero_title: 'Participez à vos réunions internationales <span class="text-indigo-600">sans barrière de langue</span>',
+          hero_subtitle: 'Écoutez vos interlocuteurs traduits en temps réel dans votre langue par texte et par voix, et répondez en parlant pour qu’ils reçoivent votre message traduit instantanément.',
+          hero_cta_primary: 'Créer un compte gratuit →',
+          hero_cta_secondary: 'Essayer la démo en direct',
+          hero_trust_1: 'Windows, Mac, iPhone et Android',
+          hero_trust_2: '6 langues bidirectionnelles',
+          card_flow_title: 'Flux de Traduction Simultanée',
+          card_live_badge: 'En direct',
+          svg_partner_title: 'Interlocuteur',
+          svg_partner_sub: 'Autre langue',
+          svg_partner_pill: '🎙️ Capture vocale',
+          svg_engine_title: 'Traduction',
+          svg_you_title: 'Vous répondez',
+          svg_you_sub: 'Votre langue',
+          svg_you_pill: '🔊 Texte + Audio',
+          bubble1_header: '🌍 Vous écoutez traduit (Texte + Écouteurs)',
+          bubble1_translated: '« Pouvons-nous revoir le budget avant vendredi ? »',
+          bubble2_header: '💬 Vous répondez dans votre langue → Envoyé traduit',
+          bubble2_copied: '📋 Copié',
+          bubble2_original: '"Oui, je vous enverrai la proposition mise à jour aujourd’hui."',
+          how_eyebrow: 'Processus en 3 étapes',
+          how_title: 'Conçu pour vous concentrer sur la réunion, pas sur la langue',
+          how_subtitle: 'Aucune configuration complexe. Ouvrez l’application sur votre ordinateur ou mobile et commencez à discuter.',
+          step1_badge: 'Écoute continue mains libres',
+          step1_title: 'Capture vocale automatique',
+          step1_desc: 'Activez l’interrupteur <strong>Écoute Continue</strong>. Chaque phrase de votre interlocuteur est transcrite et traduite en temps réel sans appuyer sur aucun bouton.',
+          svg_step2_in: '🎙️ Votre langue',
+          svg_step2_out: '🌍 Traduit',
+          svg_step2_sub: '🔊 Voix + 📋 Copié',
+          step2_badge: 'Réponse instantanée',
+          step2_title: 'Parlez ou écrivez dans votre langue',
+          step2_desc: 'Appuyez sur <strong>Parler</strong> ou utilisez le clavier. L’application traduit dans la langue de la réunion, le lit à voix haute et le copie dans le presse-papiers.',
+          step3_badge: 'Salons synchronisés',
+          step3_title: 'Connectez 2 appareils en direct',
+          step3_desc: 'Partagez votre code de salon (ex. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Chaque participant voit et entend la traduction sur son mobile.',
+          scen_eyebrow: 'Polyvalence totale',
+          scen_title: 'Adapté à votre façon de travailler',
+          scen1_badge: '💻 Windows et macOS',
+          scen1_title: 'Visioconférences professionnelles sans stress',
+          scen1_desc: 'Utilisez-le dans un onglet à côté de votre appel ou connectez des câbles audio virtuels gratuits (<strong>VB-Cable</strong> sur Windows / <strong>BlackHole</strong> sur Mac).',
+          scen1_box_title: 'Copie automatique intelligente incluse',
+          scen1_box_desc: 'Chaque réponse que vous prononcez est copiée automatiquement pour la coller dans le chat.',
+          scen2_badge: '📱 iPhone et Android',
+          scen2_title: 'Votre interprète de poche partout',
+          scen2_desc: 'Ajoutez-le à l’écran d’accueil de votre iPhone ou Android depuis Safari ou Chrome. Fonctionne en plein écran et permet d’exporter le compte-rendu.',
+          scen2_box_title: 'Compatible écouteurs Bluetooth',
+          scen2_box_desc: 'Écoutez la traduction directement dans votre oreille tout en lisant la transcription à l’écran.',
+          plans_eyebrow: 'Commencez aujourd’hui',
+          plans_title: 'Des formules simples et transparentes',
+          plans_subtitle: 'Inscrivez-vous gratuitement sans carte bancaire et traduisez vos réunions.',
+          plan_free_badge: 'OFFRE GRATUITE',
+          plan_per_month: '/ mois',
+          plan_free_sub: 'Idéal pour les réunions hebdomadaires et un usage quotidien.',
+          plan_free_f1: '60 minutes/mois de traduction en direct',
+          plan_free_f2: '6 langues incluses (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Mode écoute continue et salons partagés',
+          plan_free_f4: 'Copie instantanée du compte-rendu',
+          plan_free_cta: 'Créer un compte gratuit',
+          plan_pro_soon: 'BIENTÔT DISPONIBLE',
+          plan_pro_sub: 'Pour les professionnels ayant des appels internationaux quotidiens.',
+          plan_pro_f1: 'Minutes illimitées en visioconférence',
+          plan_pro_f2: 'Voix neuronales à intonation naturelle',
+          plan_pro_f3: 'Résumés automatiques par IA en fin de réunion',
+          plan_pro_f4: 'Historique sauvegardé dans le cloud',
+          plan_pro_cta: 'Rejoindre l’accès anticipé',
+          footer_tagline: 'MeetTranslate Pro · Communication mondiale sans barrières',
+          footer_demo: 'Essayer la Démo',
+          open_translator: 'Ouvrir le Traducteur'
+        },
+        de: {
+          page_title: 'MeetTranslate Pro · Echtzeit-Sprachübersetzer für Meetings',
+          nav_how: 'So funktioniert’s',
+          nav_scenarios: 'Einsatzbereiche',
+          nav_plans: 'Preise',
+          nav_login: 'Anmelden',
+          nav_signup: 'Kostenlos starten',
+          hero_badge: '60 Freiminuten jeden Monat · In 10 Sekunden startklar',
+          hero_title: 'Nehmen Sie an internationalen Meetings teil <span class="text-indigo-600">ohne Sprachbarrieren</span>',
+          hero_subtitle: 'Hören Sie das Gesagte in Echtzeit per Text und Sprache in Ihrer Sprache übersetzt und antworten Sie einfach sprechend, damit Ihr Gegenüber Ihre Antwort sofort übersetzt erhält.',
+          hero_cta_primary: 'Kostenloses Konto erstellen →',
+          hero_cta_secondary: 'Live-Demo testen',
+          hero_trust_1: 'Windows, Mac, iPhone & Android',
+          hero_trust_2: '6 bidirektionale Sprachen',
+          card_flow_title: 'Simultanübersetzungs-Ablauf',
+          card_live_badge: 'Live',
+          svg_partner_title: 'Gesprächspartner',
+          svg_partner_sub: 'Andere Sprache',
+          svg_partner_pill: '🎙️ Spracherfassung',
+          svg_engine_title: 'Übersetzung',
+          svg_you_title: 'Sie antworten',
+          svg_you_sub: 'Ihre Sprache',
+          svg_you_pill: '🔊 Text + Audio',
+          bubble1_header: '🌍 Sie hören übersetzt (Text + Kopfhörer)',
+          bubble1_translated: '«Können wir das Budget noch vor Freitag prüfen?»',
+          bubble2_header: '💬 Sie antworten in Ihrer Sprache → Übersetzt gesendet',
+          bubble2_copied: '📋 Kopiert',
+          bubble2_original: '"Ja, ich sende Ihnen das aktualisierte Angebot noch heute zu."',
+          how_eyebrow: 'In 3 Schritten',
+          how_title: 'Konzentrieren Sie sich auf das Gespräch, nicht auf die Sprache',
+          how_subtitle: 'Keine komplizierte Einrichtung. Öffnen Sie die App auf Ihrem Laptop oder Smartphone und legen Sie los.',
+          step1_badge: 'Freihändiges Dauerhören',
+          step1_title: 'Automatische Spracherkennung',
+          step1_desc: 'Aktivieren Sie <strong>Dauerhören</strong>. Jeder Satz Ihres Gesprächspartners wird in Echtzeit transkribiert und in Ihre Sprache übersetzt – ganz ohne Tastendruck.',
+          svg_step2_in: '🎙️ Ihre Sprache',
+          svg_step2_out: '🌍 Übersetzt',
+          svg_step2_sub: '🔊 Stimme + 📋 Kopiert',
+          step2_badge: 'Sofortige Antwort',
+          step2_title: 'Sprechen oder schreiben Sie in Ihrer Sprache',
+          step2_desc: 'Drücken Sie auf <strong>Sprechen</strong> oder nutzen Sie die Tastatur. Die App übersetzt Ihre Antwort, liest sie vor und kopiert sie automatisch in die Zwischenablage.',
+          step3_badge: 'Synchronisierte Räume',
+          step3_title: '2 Geräte live verbinden',
+          step3_desc: 'Teilen Sie Ihren Raumcode (z. B. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Jeder Teilnehmer sieht und hört die Übersetzung direkt auf seinem Smartphone.',
+          scen_eyebrow: 'Volle Flexibilität',
+          scen_title: 'Perfekt angepasst an Ihren Arbeitsalltag',
+          scen1_badge: '💻 Windows & macOS',
+          scen1_title: 'Professionelle Videokonferenzen ohne Stress',
+          scen1_desc: 'Nutzen Sie die App in einem Browser-Tab neben Ihrem Call oder verbinden Sie kostenlose virtuelle Audiokabel (<strong>VB-Cable</strong> unter Windows / <strong>BlackHole</strong> auf dem Mac).',
+          scen1_box_title: 'Intelligentes Auto-Kopieren inklusive',
+          scen1_box_desc: 'Jede gesprochene Antwort wird automatisch kopiert und kann direkt in den Meeting-Chat eingefügt werden.',
+          scen2_badge: '📱 iPhone & Android',
+          scen2_title: 'Ihr Dolmetscher für die Hosentasche',
+          scen2_desc: 'Fügen Sie die App über Safari oder Chrome zum Startbildschirm hinzu. Läuft im Vollbildmodus und ermöglicht den Export des Gesprächsprotokolls.',
+          scen2_box_title: 'Kompatibel mit Bluetooth-Headsets',
+          scen2_box_desc: 'Hören Sie die Übersetzung direkt im Ohr, während Sie das Transkript auf dem Bildschirm mitlesen.',
+          plans_eyebrow: 'Heute starten',
+          plans_title: 'Einfache und transparente Preise',
+          plans_subtitle: 'Registrieren Sie sich kostenlos ohne Kreditkarte und übersetzen Sie Ihre Meetings.',
+          plan_free_badge: 'KOSTENLOSER TARIF',
+          plan_per_month: '/ Monat',
+          plan_free_sub: 'Ideal für wöchentliche Meetings und den täglichen Einsatz.',
+          plan_free_f1: '60 Minuten/Monat Live-Übersetzung',
+          plan_free_f2: '6 Sprachen inklusive (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Dauerhör-Modus & geteilte Räume',
+          plan_free_f4: 'Sofortiges Kopieren des Meeting-Protokolls',
+          plan_free_cta: 'Kostenloses Konto erstellen',
+          plan_pro_soon: 'DEMNÄCHST',
+          plan_pro_sub: 'Für Profis mit täglichen internationalen Videokonferenzen.',
+          plan_pro_f1: 'Unbegrenzte Minuten bei Videokonferenzen',
+          plan_pro_f2: 'Neuronale Stimmen mit natürlicher Betonung',
+          plan_pro_f3: 'Automatische KI-Zusammenfassungen nach dem Call',
+          plan_pro_f4: 'Cloud-gespeicherter Gesprächsverlauf',
+          plan_pro_cta: 'Für Frühzugang anmelden',
+          footer_tagline: 'MeetTranslate Pro · Globale Kommunikation ohne Sprachbarrieren',
+          footer_demo: 'Demo testen',
+          open_translator: 'Übersetzer öffnen'
+        },
+        pt: {
+          page_title: 'MeetTranslate Pro · Tradutor de Voz em Tempo Real para Reuniões',
+          nav_how: 'Como funciona',
+          nav_scenarios: 'Cenários de uso',
+          nav_plans: 'Planos',
+          nav_login: 'Entrar',
+          nav_signup: 'Começar grátis',
+          hero_badge: '60 minutos grátis por mês · Pronto em 10 segundos',
+          hero_title: 'Participe de reuniões internacionais <span class="text-indigo-600">sem barreiras de idioma</span>',
+          hero_subtitle: 'Ouça o que dizem em tempo real traduzido para o seu idioma por texto e voz, e responda falando para que a outra pessoa receba sua mensagem traduzida na hora.',
+          hero_cta_primary: 'Criar conta grátis →',
+          hero_cta_secondary: 'Testar demo ao vivo',
+          hero_trust_1: 'Windows, Mac, iPhone e Android',
+          hero_trust_2: '6 idiomas bidirecionais',
+          card_flow_title: 'Fluxo de Tradução Simultânea',
+          card_live_badge: 'Ao vivo',
+          svg_partner_title: 'Interlocutor',
+          svg_partner_sub: 'Outro idioma',
+          svg_partner_pill: '🎙️ Captura de voz',
+          svg_engine_title: 'Tradução',
+          svg_you_title: 'Você responde',
+          svg_you_sub: 'Seu idioma',
+          svg_you_pill: '🔊 Texto + Áudio',
+          bubble1_header: '🌍 Você ouve traduzido (Texto + Fones)',
+          bubble1_translated: '«Podemos revisar o orçamento antes de sexta-feira?»',
+          bubble2_header: '💬 Você responde no seu idioma → Envia traduzido',
+          bubble2_copied: '📋 Copiado',
+          bubble2_original: '"Sim, enviarei a proposta atualizada hoje mesmo."',
+          how_eyebrow: 'Processo em 3 passos',
+          how_title: 'Feito para você focar na reunião, não no idioma',
+          how_subtitle: 'Sem configurações complicadas. Abra o aplicativo no computador ou celular e comece a conversar.',
+          step1_badge: 'Escuta contínua mãos livres',
+          step1_title: 'Captura automática de voz',
+          step1_desc: 'Ative a chave <strong>Escuta Contínua</strong>. Cada frase do seu interlocutor é transcrita e traduzida para o seu idioma em tempo real sem apertar botões.',
+          svg_step2_in: '🎙️ Seu idioma',
+          svg_step2_out: '🌍 Traduzido',
+          svg_step2_sub: '🔊 Voz + 📋 Copiado',
+          step2_badge: 'Resposta instantânea',
+          step2_title: 'Fale ou escreva no seu idioma',
+          step2_desc: 'Toque em <strong>Falar</strong> ou use o teclado. O app traduz para o idioma da reunião, lê em voz alta e copia para a área de transferência.',
+          step3_badge: 'Salas sincronizadas',
+          step3_title: 'Conecte 2 dispositivos ao vivo',
+          step3_desc: 'Compartilhe o código da sala (ex. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Cada participante vê e ouve a tradução direto no celular.',
+          scen_eyebrow: 'Versatilidade total',
+          scen_title: 'Adaptado ao seu jeito de trabalhar',
+          scen1_badge: '💻 Windows e macOS',
+          scen1_title: 'Videochamadas profissionais sem estresse',
+          scen1_desc: 'Use em uma aba ao lado da sua chamada ou conecte cabos virtuais gratuitos (<strong>VB-Cable</strong> no Windows / <strong>BlackHole</strong> no Mac) para capturar o áudio interno com clareza.',
+          scen1_box_title: 'Cópia automática inteligente incluída',
+          scen1_box_desc: 'Cada resposta falada é copiada sozinha, pronta para colar no chat da reunião.',
+          scen2_badge: '📱 iPhone e Android',
+          scen2_title: 'Seu intérprete de bolso em qualquer lugar',
+          scen2_desc: 'Adicione à tela inicial do iPhone ou Android pelo Safari ou Chrome. Funciona em tela cheia e permite exportar a ata ao final.',
+          scen2_box_title: 'Compatível com fones Bluetooth',
+          scen2_box_desc: 'Ouça a tradução diretamente no ouvido enquanto lê a transcrição na tela.',
+          plans_eyebrow: 'Comece hoje',
+          plans_title: 'Planos simples e transparentes',
+          plans_subtitle: 'Cadastre-se grátis sem cartão de crédito e comece a traduzir suas reuniões.',
+          plan_free_badge: 'PLANO GRATUITO',
+          plan_per_month: '/ mês',
+          plan_free_sub: 'Perfeito para reuniões semanais e uso diário.',
+          plan_free_f1: '60 minutos/mês de tradução ao vivo',
+          plan_free_f2: '6 idiomas incluídos (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Modo escuta contínua e salas compartilhadas',
+          plan_free_f4: 'Cópia instantânea da ata da reunião',
+          plan_free_cta: 'Criar conta grátis',
+          plan_pro_soon: 'EM BREVE',
+          plan_pro_sub: 'Para profissionais com reuniões internacionais diárias.',
+          plan_pro_f1: 'Minutos ilimitados em videochamadas',
+          plan_pro_f2: 'Vozes neurais com entonação natural',
+          plan_pro_f3: 'Resumos automáticos com IA ao finalizar',
+          plan_pro_f4: 'Histórico salvo na nuvem',
+          plan_pro_cta: 'Entrar no acesso antecipado',
+          footer_tagline: 'MeetTranslate Pro · Comunicação global sem barreiras',
+          footer_demo: 'Testar Demo',
+          open_translator: 'Abrir Tradutor'
+        },
+        it: {
+          page_title: 'MeetTranslate Pro · Traduttore Vocale in Tempo Reale per Riunioni',
+          nav_how: 'Come funziona',
+          nav_scenarios: 'Casi d’uso',
+          nav_plans: 'Piani',
+          nav_login: 'Accedi',
+          nav_signup: 'Inizia gratis',
+          hero_badge: '60 minuti gratis ogni mese · Pronto in 10 secondi',
+          hero_title: 'Partecipa a riunioni internazionali <span class="text-indigo-600">senza barriere linguistiche</span>',
+          hero_subtitle: 'Ascolta ciò che dicono tradotto in tempo reale nella tua lingua via testo e voce, e rispondi parlando affinché l’altra persona riceva subito il tuo messaggio tradotto.',
+          hero_cta_primary: 'Crea account gratuito →',
+          hero_cta_secondary: 'Prova demo dal vivo',
+          hero_trust_1: 'Windows, Mac, iPhone e Android',
+          hero_trust_2: '6 lingue bidirezionali',
+          card_flow_title: 'Flusso di Traduzione Simultanea',
+          card_live_badge: 'Dal vivo',
+          svg_partner_title: 'Interlocutore',
+          svg_partner_sub: 'Altra lingua',
+          svg_partner_pill: '🎙️ Acquisizione voce',
+          svg_engine_title: 'Traduzione',
+          svg_you_title: 'Tu rispondi',
+          svg_you_sub: 'La tua lingua',
+          svg_you_pill: '🔊 Testo + Audio',
+          bubble1_header: '🌍 Ascolti tradotto (Testo + Auricolari)',
+          bubble1_translated: '«Possiamo rivedere il budget prima di venerdì?»',
+          bubble2_header: '💬 Rispondi nella tua lingua → Inviato tradotto',
+          bubble2_copied: '📋 Copiato',
+          bubble2_original: '"Sì, ti invierò la proposta aggiornata oggi stesso."',
+          how_eyebrow: 'Processo in 3 passaggi',
+          how_title: 'Progettato per concentrarti sulla riunione, non sulla lingua',
+          how_subtitle: 'Nessuna configurazione complessa. Apri l’app su computer o smartphone e inizia a parlare.',
+          step1_badge: 'Ascolto continuo a mani libere',
+          step1_title: 'Acquisizione vocale automatica',
+          step1_desc: 'Attiva l’interruttore <strong>Ascolto Continuo</strong>. Ogni frase del tuo interlocutore viene trascritta e tradotta nella tua lingua in tempo reale senza premere tasti.',
+          svg_step2_in: '🎙️ La tua lingua',
+          svg_step2_out: '🌍 Tradotto',
+          svg_step2_sub: '🔊 Voce + 📋 Copiato',
+          step2_badge: 'Risposta istantanea',
+          step2_title: 'Parla o scrivi nella tua lingua',
+          step2_desc: 'Premi <strong>Parla</strong> o usa la tastiera. L’app traduce nella lingua della riunione, legge ad alta voce e copia negli appunti pronto da incollare in chat.',
+          step3_badge: 'Stanze sincronizzate',
+          step3_title: 'Collega 2 dispositivi dal vivo',
+          step3_desc: 'Condividi il codice stanza (es. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Ogni partecipante vede e ascolta la traduzione sul proprio telefono.',
+          scen_eyebrow: 'Versatilità totale',
+          scen_title: 'Adattato al tuo modo di lavorare',
+          scen1_badge: '💻 Windows e macOS',
+          scen1_title: 'Videochiamate professionali senza stress',
+          scen1_desc: 'Usalo in una scheda accanto alla videochiamata o collega cavi audio virtuali gratuiti (<strong>VB-Cable</strong> su Windows / <strong>BlackHole</strong> su Mac) per catturare l’audio interno.',
+          scen1_box_title: 'Copia automatica intelligente inclusa',
+          scen1_box_desc: 'Ogni risposta pronunciata viene copiata automaticamente, pronta da incollare nella chat.',
+          scen2_badge: '📱 iPhone e Android',
+          scen2_title: 'Il tuo interprete tascabile ovunque',
+          scen2_desc: 'Aggiungilo alla schermata Home di iPhone o Android da Safari o Chrome. Funziona a schermo intero e consente di esportare il verbale a fine riunione.',
+          scen2_box_title: 'Compatibile con auricolari Bluetooth',
+          scen2_box_desc: 'Ascolta la traduzione direttamente nell’orecchio mentre leggi la trascrizione sullo schermo.',
+          plans_eyebrow: 'Inizia oggi',
+          plans_title: 'Piani semplici e trasparenti',
+          plans_subtitle: 'Registrati gratis senza carta di credito e inizia a tradurre le tue riunioni.',
+          plan_free_badge: 'PIANO GRATUITO',
+          plan_per_month: '/ mese',
+          plan_free_sub: 'Perfetto per riunioni settimanali e uso quotidiano.',
+          plan_free_f1: '60 minuti/mese di traduzione dal vivo',
+          plan_free_f2: '6 lingue incluse (ES, EN, FR, DE, PT, IT)',
+          plan_free_f3: 'Modalità ascolto continuo e stanze condivise',
+          plan_free_f4: 'Copia istantanea del verbale della riunione',
+          plan_free_cta: 'Crea account gratuito',
+          plan_pro_soon: 'PROSSIMAMENTE',
+          plan_pro_sub: 'Per professionisti con riunioni internazionali quotidiane.',
+          plan_pro_f1: 'Minuti illimitati nelle videochiamate',
+          plan_pro_f2: 'Voci neurali con intonazione naturale',
+          plan_pro_f3: 'Riassunti automatici con IA a fine riunione',
+          plan_pro_f4: 'Cronologia salvata nel cloud',
+          plan_pro_cta: 'Unisciti all’accesso anticipato',
+          footer_tagline: 'MeetTranslate Pro · Comunicazione globale senza barriere',
+          footer_demo: 'Prova Demo',
+          open_translator: 'Apri Traduttore'
+        }
+      };
+
+      const langSelect = document.getElementById('landing-lang-select');
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem(LANDING_LANG_STORAGE_KEY);
+          if (saved && TRANSLATIONS[saved]) return saved;
+        } catch (e) {}
+
+        const browserLangs = (navigator.languages && navigator.languages.length)
+          ? navigator.languages
+          : [navigator.language || 'es'];
+
+        for (const raw of browserLangs) {
+          const shortCode = String(raw).toLowerCase().slice(0, 2);
+          if (TRANSLATIONS[shortCode]) return shortCode;
+        }
+        return 'es';
+      }
+
+      function applyLandingLanguage(langCode) {
+        const dict = TRANSLATIONS[langCode] || TRANSLATIONS.es;
+        document.documentElement.lang = langCode;
+        document.title = dict.page_title;
+        if (langSelect) langSelect.value = langCode;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-html');
+          if (dict[key]) el.innerHTML = dict[key];
+        });
+
+        // Actualizar etiquetas dentro de las ilustraciones SVG
+        const svgMappings = {
+          'svg-partner-title': 'svg_partner_title',
+          'svg-partner-sub': 'svg_partner_sub',
+          'svg-partner-pill': 'svg_partner_pill',
+          'svg-engine-title': 'svg_engine_title',
+          'svg-you-title': 'svg_you_title',
+          'svg-you-sub': 'svg_you_sub',
+          'svg-you-pill': 'svg_you_pill',
+          'svg-step2-in': 'svg_step2_in',
+          'svg-step2-out': 'svg_step2_out',
+          'svg-step2-sub': 'svg_step2_sub'
+        };
+        Object.keys(svgMappings).forEach((id) => {
+          const node = document.getElementById(id);
+          const key = svgMappings[id];
+          if (node && dict[key]) node.textContent = dict[key];
+        });
+
+        // Pasar el idioma seleccionado hacia el registro/login
+        const signupHref = `login.html?mode=signup&lang=${encodeURIComponent(langCode)}`;
+        const loginHref = `login.html?mode=login&lang=${encodeURIComponent(langCode)}`;
+        document.querySelectorAll('a[href^="login.html?mode=signup"]').forEach((a) => { a.href = signupHref; });
+        document.querySelectorAll('a[href^="login.html?mode=login"]').forEach((a) => { a.href = loginHref; });
+
+        // Si el usuario ya inició sesión previamente, mantener su botón traducido
+        try {
+          const rawUser = localStorage.getItem('meettranslate_user_profile_v1');
+          if (rawUser) {
+            const user = JSON.parse(rawUser);
+            if (user && !user.isGuest) {
+              const headerActions = document.getElementById('header-auth-actions');
+              if (headerActions) {
+                headerActions.innerHTML = `
+                  <a href="meettranslate.html" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all">
+                    ${dict.open_translator} (${user.fullName || 'App'}) &rarr;
+                  </a>
+                `;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (langSelect) {
+        langSelect.addEventListener('change', (e) => {
+          const chosen = e.target.value;
+          try {
+            localStorage.setItem(LANDING_LANG_STORAGE_KEY, chosen);
+          } catch (err) {}
+          applyLandingLanguage(chosen);
+        });
+      }
+
+      // Aplicar idioma detectado automáticamente al cargar
+      const initialLang = detectInitialLang();
+      applyLandingLanguage(initialLang);
+
       // Animación de aparición progresiva al hacer scroll
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -443,24 +1008,6 @@
       }, { threshold: 0.12 });
 
       document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
-
-      // Si el usuario ya inició sesión previamente, mostrar botón directo al traductor
-      try {
-        const rawUser = localStorage.getItem('meettranslate_user_profile_v1');
-        if (rawUser) {
-          const user = JSON.parse(rawUser);
-          if (user && !user.isGuest) {
-            const headerActions = document.getElementById('header-auth-actions');
-            if (headerActions) {
-              headerActions.innerHTML = `
-                <a href="meettranslate.html" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all">
-                  Abrir Traductor (${user.fullName || 'Mi cuenta'}) &rarr;
-                </a>
-              `;
-            }
-          }
-        }
-      } catch (e) {}
     })();
   </script>
 </body>
