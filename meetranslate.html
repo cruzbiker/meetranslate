@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MeetTranslate" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#ffffff" />
   <title>MeetTranslate Pro · Traductor en Tiempo Real</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
           }
         }
       }
@@ -24,11 +23,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overscroll-behavior-y: none;
+      background-color: #f4f6fa;
+      color: #0f172a;
     }
     .safe-top {
       padding-top: max(0.65rem, env(safe-area-inset-top));
@@ -37,9 +38,13 @@
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
     @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.18); opacity: 0; }
-      100% { transform: scale(1.18); opacity: 0; }
+      0% { transform: scale(0.96); opacity: 0.75; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    @keyframes msgPopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .recording-ring::before {
       content: '';
@@ -50,53 +55,55 @@
       animation: pulseRing 1.3s infinite;
       pointer-events: none;
     }
+    .msg-animate {
+      animation: msgPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 h-[100dvh] flex flex-col overflow-hidden selection:bg-indigo-500 selection:text-white">
+<body class="bg-[#f4f6fa] text-slate-900 h-[100dvh] flex flex-col overflow-hidden selection:bg-indigo-600 selection:text-white">
 
-  <!-- CABECERA PRINCIPAL -->
-  <header class="safe-top shrink-0 bg-white/90 dark:bg-[#0d1322]/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 px-3 sm:px-5 pb-2.5 z-20">
+  <!-- CABECERA LUMINOSA Y DE ALTA LEGIBILIDAD -->
+  <header class="safe-top shrink-0 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 px-3 sm:px-5 pb-2.5 z-20 shadow-xs">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <!-- Marca y estado -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center shrink-0 shadow-sm">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
         </div>
         <div class="truncate">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight truncate">MeetTranslate <span class="text-indigo-500">Pro</span></span>
+            <span class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">MeetTranslate <span class="text-indigo-600">Pro</span></span>
             <span id="cloud-status-dot" title="Estado de sincronización" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           </div>
-          <p id="status-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Listo para traducir en tiempo real</p>
+          <p id="status-subtitle" class="text-[11px] font-medium text-slate-500 truncate">Listo para traducir en tiempo real</p>
         </div>
       </div>
 
       <!-- Controles superiores -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="room-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+        <button id="room-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
           <span>🔗</span>
           <span id="room-code-badge" class="font-mono">MEET-482</span>
         </button>
 
-        <button id="audio-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+        <button id="audio-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
           <span>⚙️</span>
           <span class="hidden sm:inline">Audio</span>
         </button>
 
-        <button id="profile-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
+        <button id="profile-modal-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95">
           <span>👤</span>
           <span id="quota-badge">FREE · 0/60m</span>
         </button>
       </div>
     </div>
 
-    <!-- BARRA DE IDIOMAS Y MODO ESCUCHA CONTINUA -->
-    <div class="max-w-5xl mx-auto mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap items-center justify-between gap-2">
-      <!-- Selector Idiomas -->
+    <!-- BARRA DE IDIOMAS Y ESCUCHA CONTINUA -->
+    <div class="max-w-5xl mx-auto mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 text-xs">
-        <select id="my-lang-select" aria-label="Mi idioma" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+        <select id="my-lang-select" aria-label="Mi idioma" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="es" selected>🇪🇸 Yo: Español</option>
           <option value="en">🇺🇸 Yo: Inglés</option>
           <option value="fr">🇫🇷 Yo: Francés</option>
@@ -105,7 +112,7 @@
           <option value="it">🇮🇹 Yo: Italiano</option>
         </select>
         <span class="text-slate-400 font-bold">&harr;</span>
-        <select id="partner-lang-select" aria-label="Idioma interlocutor" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+        <select id="partner-lang-select" aria-label="Idioma interlocutor" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="en" selected>🇺🇸 Ellos: Inglés</option>
           <option value="es">🇪🇸 Ellos: Español</option>
           <option value="fr">🇫🇷 Ellos: Francés</option>
@@ -115,14 +122,13 @@
         </select>
       </div>
 
-      <!-- Interruptores Videollamada -->
       <div class="flex items-center gap-2">
-        <button id="continuous-listen-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 border border-transparent transition-all active:scale-95">
+        <button id="continuous-listen-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95">
           <span id="continuous-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span>Escucha Continua</span>
         </button>
 
-        <button id="autocopy-toggle-btn" type="button" title="Copiar automáticamente al portapapeles lo que hablas traducido" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+        <button id="autocopy-toggle-btn" type="button" title="Copiar automáticamente al portapapeles lo que hablas traducido" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
           <span>📋</span>
           <span class="hidden sm:inline">Auto-copiar</span>
         </button>
@@ -130,12 +136,12 @@
     </div>
   </header>
 
-  <!-- BANNER DE DIAGNÓSTICO / TRANSCRIPCIÓN EN VIVO -->
-  <div id="live-banner" class="hidden shrink-0 bg-indigo-600/10 dark:bg-indigo-950/70 border-b border-indigo-500/30 px-4 py-2">
+  <!-- BANNER EN VIVO -->
+  <div id="live-banner" class="hidden shrink-0 bg-indigo-50 border-b border-indigo-200 px-4 py-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0"></span>
-        <span id="live-transcript-text" class="font-medium text-indigo-900 dark:text-indigo-200 truncate">Escuchando...</span>
+        <span id="live-transcript-text" class="font-bold text-indigo-900 truncate">Escuchando...</span>
       </div>
       <button id="stop-all-listen-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] shrink-0">Detener</button>
     </div>
@@ -143,29 +149,49 @@
 
   <!-- ÁREA CENTRAL DE CONVERSACIÓN -->
   <main id="chat-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3">
-    <div class="max-w-3xl mx-auto space-y-3" id="messages-list">
-      <!-- Tarjeta de bienvenida y pruebas rápidas -->
-      <div class="rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Conversación lista para traducir</h2>
-            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Pulsa un botón inferior para hablar o activa <strong>Escucha Continua</strong> en videollamadas.
+    <div class="max-w-3xl mx-auto space-y-3.5" id="messages-list">
+      <!-- Tarjeta guía inicial con ilustración explicativa -->
+      <div class="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">Guía rápida de reunión</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Conversación lista para traducir</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Usa los botones inferiores para hablar o activa <strong>Escucha Continua</strong> arriba en videollamadas.
             </p>
           </div>
-          <button id="test-voice-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0 transition-all active:scale-95">
-            🔊 Probar voz
+          <button id="test-voice-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-extrabold text-slate-800 shrink-0 transition-all active:scale-95 self-start sm:self-center">
+            🔊 Probar audio
           </button>
         </div>
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button id="demo-partner-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-xs font-bold transition-all active:scale-95">
-            🇺🇸 Simular frase de interlocutor
+        <!-- Mini esquema visual explicativo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">🎙️</span>
+            <div class="text-[11px] leading-snug text-slate-700">
+              <strong class="text-emerald-900 block">Botón Verde (Interlocutor)</strong>
+              Capta lo que dicen en inglés y te lo traduce al español.
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0">🗣️</span>
+            <div class="text-[11px] leading-snug text-slate-700">
+              <strong class="text-indigo-900 block">Botón Azul (Tu respuesta)</strong>
+              Habla en español; se traduce al inglés, suena y se copia solo.
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de simulación rápida -->
+        <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+          <button id="demo-partner-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-xs font-bold transition-all active:scale-95">
+            🇺🇸 Simular frase en inglés
           </button>
-          <button id="demo-me-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-xs font-bold transition-all active:scale-95">
+          <button id="demo-me-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition-all active:scale-95">
             🇪🇸 Simular mi respuesta
           </button>
-          <button id="export-chat-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all active:scale-95">
+          <button id="export-chat-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-all active:scale-95">
             📄 Copiar acta
           </button>
         </div>
@@ -173,32 +199,30 @@
     </div>
   </main>
 
-  <!-- TOAST DE NOTIFICACIONES -->
-  <div id="toast-box" class="hidden fixed bottom-36 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold shadow-xl pointer-events-none transition-all"></div>
+  <!-- TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-36 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl pointer-events-none transition-all"></div>
 
-  <!-- BARRA INFERIOR DE ACCIÓN (BOTONES DE VOZ + TECLADO) -->
-  <footer class="safe-bottom shrink-0 bg-white/95 dark:bg-[#0d1322]/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800/80 px-3 sm:px-5 pt-2.5 z-20">
+  <!-- BARRA INFERIOR DE CONTROL -->
+  <footer class="safe-bottom shrink-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 sm:px-5 pt-2.5 z-20">
     <div class="max-w-3xl mx-auto space-y-2.5">
-      <!-- Botones grandes Walkie-Talkie -->
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="speak-partner-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+        <button id="speak-partner-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
           <span class="text-base">🎙️</span>
           <span id="speak-partner-label" class="truncate">Escuchar Inglés</span>
         </button>
 
-        <button id="speak-me-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+        <button id="speak-me-btn" type="button" class="relative py-3.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
           <span class="text-base">🗣️</span>
           <span id="speak-me-label" class="truncate">Hablar Español</span>
         </button>
       </div>
 
-      <!-- Entrada de texto / dictado por teclado -->
       <form id="manual-text-form" class="flex items-center gap-2">
-        <button id="manual-dir-btn" type="button" title="Cambiar dirección de traducción escrita" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 shrink-0">
+        <button id="manual-dir-btn" type="button" title="Cambiar dirección de traducción escrita" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
           🇪🇸&rarr;🇺🇸
         </button>
-        <input id="manual-text-input" type="text" placeholder="Escribe o dicta con el micro de tu teclado..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shrink-0 transition-all active:scale-95">
+        <input id="manual-text-input" type="text" placeholder="Escribe o dicta con el micro de tu teclado..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shrink-0 transition-all active:scale-95">
           Enviar
         </button>
       </form>
@@ -206,63 +230,56 @@
   </footer>
 
   <!-- MODAL SALA COMPARTIDA -->
-  <div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="room-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">🔗 Sala Sincronizada (2 Dispositivos)</h3>
-        <button id="close-room-modal" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <h3 class="text-base font-extrabold text-slate-900">🔗 Sala Sincronizada (2 Dispositivos)</h3>
+        <button id="close-room-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-        Comparte este código de sala con la otra persona para que cada uno hable y escuche la traducción en su propio móvil.
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Comparte este código con la otra persona para que cada uno hable y escuche la traducción en su propio teléfono.
       </p>
       <div class="flex items-center gap-2">
-        <input id="room-code-input" type="text" value="MEET-482" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm font-extrabold uppercase" />
+        <input id="room-code-input" type="text" value="MEET-482" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-extrabold uppercase text-slate-900" />
         <button id="apply-room-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Conectar</button>
       </div>
       <div class="flex gap-2">
-        <button id="copy-room-link-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+        <button id="copy-room-link-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
           📋 Copiar enlace de invitación
         </button>
-        <button id="new-room-code-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+        <button id="new-room-code-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
           🎲 Nuevo
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL AUDIO Y DISPOSITIVOS -->
-  <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+  <!-- MODAL AUDIO -->
+  <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">⚙️ Audio y Videollamadas</h3>
-        <button id="close-audio-modal" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <h3 class="text-base font-extrabold text-slate-900">⚙️ Audio y Videollamadas</h3>
+        <button id="close-audio-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-950">
-          <span class="font-bold">Leer traducciones en voz alta</span>
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <span class="font-bold text-slate-800">Leer traducciones en voz alta</span>
           <input id="tts-enabled-checkbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
         </div>
 
         <div>
-          <label class="block font-bold mb-1">Velocidad de voz</label>
-          <select id="speech-rate-select" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-semibold">
+          <label class="block font-bold text-slate-700 mb-1">Velocidad de voz</label>
+          <select id="speech-rate-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
             <option value="0.85">0.85x (Más pausada y clara)</option>
             <option value="1.0" selected>1.0x (Normal)</option>
             <option value="1.2">1.2x (Rápida)</option>
           </select>
         </div>
 
-        <div>
-          <label class="block font-bold mb-1">Salida de audio (Altavoz / Auriculares)</label>
-          <select id="audio-output-select" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700">
-            <option value="default">Predeterminado del sistema</option>
-          </select>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 space-y-1">
-          <p class="font-bold text-indigo-700 dark:text-indigo-300">💻 Consejo para Zoom / Meet / Teams:</p>
-          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 space-y-1">
+          <p class="font-extrabold text-indigo-800">💻 Consejo para Zoom / Meet / Teams:</p>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
             En Windows puedes usar <strong>VB-Cable</strong> y en Mac <strong>BlackHole 2ch</strong> para enrutar el audio interno de la llamada hacia el traductor sin ruido ambiente.
           </p>
         </div>
@@ -270,31 +287,31 @@
     </div>
   </div>
 
-  <!-- MODAL PERFIL Y PLAN -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <!-- MODAL PERFIL -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">👤 Perfil y Consumo Mensual</h3>
-        <button id="close-profile-modal" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <h3 class="text-base font-extrabold text-slate-900">👤 Perfil y Consumo Mensual</h3>
+        <button id="close-profile-modal" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
 
-      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 space-y-1">
-        <div id="profile-name-display" class="text-sm font-extrabold">Usuario</div>
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+        <div id="profile-name-display" class="text-sm font-extrabold text-slate-900">Usuario</div>
         <div id="profile-email-display" class="text-xs text-slate-500">usuario@correo.com</div>
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex justify-between text-xs font-bold">
+        <div class="flex justify-between text-xs font-bold text-slate-700">
           <span>Plan Gratuito (60 min/mes)</span>
           <span id="profile-minutes-text">0.0 / 60 min</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="profile-minutes-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 2%;"></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+          <div id="profile-minutes-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width: 2%;"></div>
         </div>
       </div>
 
       <div class="pt-2 flex flex-col gap-2">
-        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-600/15 hover:bg-rose-600/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-extrabold transition-all">
+        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition-all">
           Cerrar sesión / Volver al Login
         </button>
       </div>
@@ -304,7 +321,7 @@
   <script>
     (function () {
       // =========================================================================
-      // CONFIGURACIÓN DE SUPABASE (Opcional: pegar claves aquí para producción)
+      // CONFIGURACIÓN DE SUPABASE EN PRODUCCIÓN
       // =========================================================================
       const DEFAULT_SUPABASE_URL = 'https://xcnlutyagqekwjbsgkpu.supabase.co';
       const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
@@ -331,7 +348,7 @@
       let ttsEnabled = true;
       let speechRate = 1.0;
       let continuousMode = false;
-      let activeListeningRole = null; // 'partner' | 'me' | null
+      let activeListeningRole = null;
       let recognition = null;
       let roomCode = 'MEET-482';
       let conversationHistory = [];
@@ -366,7 +383,6 @@
         demoPartnerBtn: document.getElementById('demo-partner-btn'),
         demoMeBtn: document.getElementById('demo-me-btn'),
         exportChatBtn: document.getElementById('export-chat-btn'),
-        // Modales
         roomModalBtn: document.getElementById('room-modal-btn'),
         roomModal: document.getElementById('room-modal'),
         closeRoomModal: document.getElementById('close-room-modal'),
@@ -379,7 +395,6 @@
         closeAudioModal: document.getElementById('close-audio-modal'),
         ttsEnabledCheckbox: document.getElementById('tts-enabled-checkbox'),
         speechRateSelect: document.getElementById('speech-rate-select'),
-        audioOutputSelect: document.getElementById('audio-output-select'),
         profileModalBtn: document.getElementById('profile-modal-btn'),
         profileModal: document.getElementById('profile-modal'),
         closeProfileModal: document.getElementById('close-profile-modal'),
@@ -413,7 +428,6 @@
         }
       }
 
-      // Guardia de sesión segura (compatible con blob: / vistas previas y hosting real)
       function initUserSession() {
         const params = new URLSearchParams(window.location.search);
         const isGuestParam = params.get('guest') === '1';
@@ -421,9 +435,7 @@
 
         try {
           const raw = localStorage.getItem(LOCAL_USER_STORAGE_KEY);
-          if (raw) {
-            currentUser = JSON.parse(raw);
-          }
+          if (raw) currentUser = JSON.parse(raw);
         } catch (e) {}
 
         if (!currentUser) {
@@ -431,7 +443,7 @@
             currentUser = {
               id: 'guest-' + Math.floor(1000 + Math.random() * 9000),
               email: 'invitado@meetranslate.app',
-              fullName: 'Invitado (Vista Previa)',
+              fullName: 'Invitado (Demo)',
               nativeLang: 'es',
               partnerLang: 'en',
               plan: 'free',
@@ -444,7 +456,6 @@
           }
         }
 
-        // Cargar preferencias de idioma
         try {
           const savedLangs = JSON.parse(localStorage.getItem(LANG_PREFS_KEY) || 'null');
           if (savedLangs && LANG_META[savedLangs.nativeLang] && LANG_META[savedLangs.partnerLang]) {
@@ -530,11 +541,9 @@
             const cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
             const isRestrictedCanvas = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
             supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey, {
-              realtime: {
-                params: { eventsPerSecond: 2 }
-              }
+              realtime: { params: { eventsPerSecond: 2 } }
             });
-            els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
             if (!isRestrictedCanvas) {
               subscribeRoomRealtime();
             } else {
@@ -588,32 +597,6 @@
         }
       }
 
-      function subscribeRoomRealtime() {
-        if (!supabaseClient) return;
-        supabaseClient
-          .channel('room-' + roomCode)
-          .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'room_messages',
-            filter: `room_code=eq.${roomCode}`
-          }, (payload) => {
-            const row = payload.new;
-            if (!row || row.sender_id === currentUser?.id) return;
-            renderMessageCard({
-              id: row.id,
-              role: 'partner',
-              sourceLang: row.source_lang,
-              targetLang: row.target_lang,
-              originalText: row.original_text,
-              translatedText: row.translated_text,
-              timestamp: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            }, true);
-          })
-          .subscribe();
-      }
-
-      // Desbloqueo de audio en móviles (iOS/Android)
       function unlockAudio() {
         if (audioUnlocked) return;
         try {
@@ -713,21 +696,21 @@
         const card = document.createElement('div');
         card.id = 'msg-' + msg.id;
         card.className = isMe
-          ? 'max-w-[88%] ml-auto rounded-3xl bg-indigo-600/10 dark:bg-indigo-950/75 border border-indigo-500/35 p-4 shadow-sm space-y-1.5'
-          : 'max-w-[88%] mr-auto rounded-3xl bg-white dark:bg-slate-900 border border-emerald-500/35 p-4 shadow-sm space-y-1.5';
+          ? 'msg-animate max-w-[88%] ml-auto rounded-3xl bg-indigo-50/90 border border-indigo-200/90 p-4 shadow-xs space-y-1.5'
+          : 'msg-animate max-w-[88%] mr-auto rounded-3xl bg-white border border-emerald-200/90 p-4 shadow-xs space-y-1.5';
 
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 text-[11px] font-bold ${isMe ? 'text-indigo-600 dark:text-indigo-300' : 'text-emerald-600 dark:text-emerald-400'}">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold ${isMe ? 'text-indigo-700' : 'text-emerald-700'}">
             <span>${isMe ? `${srcMeta.flag} Tú (${srcMeta.name} → ${tgtMeta.name})` : `${srcMeta.flag} Interlocutor (${srcMeta.name} → ${tgtMeta.name})`}</span>
             <span class="text-slate-400 font-mono text-[10px]">${msg.timestamp}</span>
           </div>
-          <p class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug"></p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug"></p>
+          <p class="text-xs text-slate-500 italic"></p>
           <div class="pt-1.5 flex items-center gap-2">
-            <button type="button" class="replay-btn px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+            <button type="button" class="replay-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors">
               🔊 Repetir
             </button>
-            <button type="button" class="copy-btn px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+            <button type="button" class="copy-btn px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors">
               📋 Copiar
             </button>
           </div>
@@ -778,10 +761,9 @@
 
         if (role === 'me' && autoCopyEnabled) {
           copyToClipboard(translatedText, true);
-          showToast('📋 Traducción copiada para pegar en chat');
+          showToast('📋 Traducción copiada al portapapeles');
         }
 
-        // Sincronizar con sala en la nube o pestañas
         if (supabaseClient) {
           supabaseClient.from('room_messages').insert({
             id: msg.id,
@@ -800,8 +782,8 @@
       function stopListening() {
         activeListeningRole = null;
         els.liveBanner.classList.add('hidden');
-        els.speakPartnerBtn.classList.remove('recording-ring', 'ring-2', 'ring-white');
-        els.speakMeBtn.classList.remove('recording-ring', 'ring-2', 'ring-white');
+        els.speakPartnerBtn.classList.remove('recording-ring', 'ring-2', 'ring-emerald-300');
+        els.speakMeBtn.classList.remove('recording-ring', 'ring-2', 'ring-indigo-300');
         if (recognition) {
           try { recognition.stop(); } catch (e) {}
         }
@@ -813,7 +795,7 @@
 
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-          showToast('Tu navegador bloquea el micro web. Usa el micrófono del teclado abajo.');
+          showToast('Usa el icono de micrófono de tu teclado abajo.');
           els.manualTextInput.focus();
           return;
         }
@@ -837,11 +819,11 @@
           els.liveBanner.classList.remove('hidden');
           els.liveTranscriptText.textContent = `Escuchando ${langMeta.name} (${langMeta.flag})...`;
           if (role === 'partner') {
-            els.speakPartnerBtn.classList.add('recording-ring', 'ring-2', 'ring-white');
-            els.speakMeBtn.classList.remove('recording-ring', 'ring-2', 'ring-white');
+            els.speakPartnerBtn.classList.add('recording-ring', 'ring-2', 'ring-emerald-300');
+            els.speakMeBtn.classList.remove('recording-ring', 'ring-2', 'ring-indigo-300');
           } else {
-            els.speakMeBtn.classList.add('recording-ring', 'ring-2', 'ring-white');
-            els.speakPartnerBtn.classList.remove('recording-ring', 'ring-2', 'ring-white');
+            els.speakMeBtn.classList.add('recording-ring', 'ring-2', 'ring-indigo-300');
+            els.speakPartnerBtn.classList.remove('recording-ring', 'ring-2', 'ring-emerald-300');
           }
         };
 
@@ -863,7 +845,7 @@
             continuousMode = false;
             updateContinuousUI();
             stopListening();
-            showToast('⚠️ Micrófono bloqueado aquí. Usa el icono de micro de tu teclado abajo.');
+            showToast('⚠️ Micrófono bloqueado. Usa el micro de tu teclado abajo.');
             els.manualTextInput.focus();
           } else if (event.error === 'no-speech' && continuousMode && role === 'partner') {
             // Silencio normal en escucha continua
@@ -896,17 +878,17 @@
 
       function updateContinuousUI() {
         if (continuousMode) {
-          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition-all active:scale-95';
+          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all active:scale-95';
           els.continuousDot.className = 'w-2 h-2 rounded-full bg-white animate-ping';
           els.statusSubtitle.textContent = 'Escucha continua activa';
         } else {
-          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 border border-transparent transition-all active:scale-95';
+          els.continuousListenBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95';
           els.continuousDot.className = 'w-2 h-2 rounded-full bg-slate-400';
           els.statusSubtitle.textContent = 'Listo para traducir en tiempo real';
         }
       }
 
-      // EVENTOS DE INTERFAZ
+      // EVENTOS
       els.speakPartnerBtn.addEventListener('click', () => {
         if (activeListeningRole === 'partner') {
           stopListening();
@@ -944,10 +926,10 @@
       els.autocopyToggleBtn.addEventListener('click', () => {
         autoCopyEnabled = !autoCopyEnabled;
         if (autoCopyEnabled) {
-          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
+          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
           showToast('📋 Auto-copiar al portapapeles activado');
         } else {
-          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
+          els.autocopyToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold flex items-center gap-1 transition-all active:scale-95';
           showToast('Auto-copiar desactivado');
         }
       });
@@ -1045,7 +1027,6 @@
         safeNavigate('login.html');
       });
 
-      // Arranque
       if (initUserSession()) {
         initSupabaseAndRoom();
       }

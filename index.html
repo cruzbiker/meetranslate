@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#ffffff" />
   <title>MeetTranslate Pro · Traductor de Voz en Tiempo Real para Reuniones</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
           }
         }
       }
@@ -20,200 +19,397 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafafc;
+      color: #0f172a;
+    }
+
+    /* Animaciones suaves de entrada y flotación */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulseWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 5.5s ease-in-out 1.2s infinite;
+    }
+    .wave-bar {
+      transform-origin: center;
+      animation: pulseWave 1.1s ease-in-out infinite;
+    }
+    .dash-animated {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    /* Revelado progresivo al hacer scroll */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="bg-[#fafafc] text-slate-900 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
 
-  <!-- NAVEGACIÓN SUPERIOR -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#090d16]/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+  <!-- CABECERA EDITORIAL LIMPIA -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
         </div>
-        <span class="text-base sm:text-lg font-extrabold tracking-tight">MeetTranslate <span class="text-indigo-500">Pro</span></span>
+        <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">MeetTranslate <span class="text-indigo-600">Pro</span></span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-        <a href="#como-funciona" class="hover:text-indigo-500 transition-colors">Cómo funciona</a>
-        <a href="#casos-uso" class="hover:text-indigo-500 transition-colors">Videollamadas y Móvil</a>
-        <a href="#planes" class="hover:text-indigo-500 transition-colors">Planes</a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+        <a href="#como-funciona" class="hover:text-indigo-600 transition-colors">Cómo funciona</a>
+        <a href="#escenarios" class="hover:text-indigo-600 transition-colors">Escenarios de uso</a>
+        <a href="#planes" class="hover:text-indigo-600 transition-colors">Planes</a>
       </nav>
 
-      <div class="flex items-center gap-2.5">
-        <a href="login.html?mode=login" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      <div id="header-auth-actions" class="flex items-center gap-2.5">
+        <a href="login.html?mode=login" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
           Iniciar sesión
         </a>
-        <a href="login.html?mode=signup" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+        <a href="login.html?mode=signup" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all active:scale-95">
           Empezar gratis
         </a>
       </div>
     </div>
   </header>
 
-  <!-- HERO PRINCIPAL -->
   <main class="flex-1">
-    <section class="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6">
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-600/20 via-transparent to-transparent"></div>
-      <div class="max-w-4xl mx-auto text-center space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Gratis hasta 60 min/mes · Sin instalar programas complejos</span>
-        </div>
+    <!-- HERO PRINCIPAL CON ILUSTRACIÓN EXPLICATIVA Y SIMULADOR -->
+    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-white via-[#fafafc] to-[#f3f5f9]">
+      <!-- Decoración sutil de fondo -->
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-gradient-to-tr from-indigo-100/60 via-sky-50/50 to-emerald-100/50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
 
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-          Habla en tu idioma en cualquier <span class="bg-gradient-to-r from-indigo-500 via-blue-400 to-emerald-400 bg-clip-text text-transparent">reunión o videollamada</span>
-        </h1>
-
-        <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-          Escucha a la otra persona en inglés (u otros 5 idiomas), lee y oye la traducción al español al instante, y responde en español para que reciba tu mensaje traducido por texto y voz.
-        </p>
-
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-          <a href="login.html?mode=signup" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-indigo-600/30 transition-all active:scale-95">
-            Crear cuenta gratis ahora &rarr;
-          </a>
-          <a href="meetranslate.html?guest=1" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-sm sm:text-base border border-slate-300 dark:border-slate-700 transition-all active:scale-95">
-            Probar demo sin registro
-          </a>
-        </div>
-
-        <!-- MOCKUP VISUAL INTERACTIVO DE CONVERSACIÓN -->
-        <div class="pt-8 max-w-2xl mx-auto text-left">
-          <div class="rounded-3xl bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                <span class="ml-2 text-xs font-mono font-bold text-slate-500">Sala en vivo #MEET-482</span>
-              </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">🎙️ Escucha Continua Activa</span>
-            </div>
-
-            <div class="space-y-3">
-              <div class="max-w-[85%] rounded-2xl bg-slate-100 dark:bg-slate-950 border border-emerald-500/30 p-3.5">
-                <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-1">🇺🇸 Cliente / Compañero (Inglés → Español)</div>
-                <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">«¿Podríamos revisar el calendario de lanzamiento para la próxima semana?»</p>
-                <p class="text-xs text-slate-500 mt-1">"Could we review the launch schedule for next week?"</p>
-              </div>
-
-              <div class="max-w-[85%] ml-auto rounded-2xl bg-indigo-600/10 dark:bg-indigo-950/70 border border-indigo-500/35 p-3.5">
-                <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 mb-1">🇪🇸 Tú respondes (Español → Inglés + Auto-copiado)</div>
-                <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">«Yes, everything is ready on our side to launch on Tuesday.»</p>
-                <p class="text-xs text-slate-500 mt-1">"Sí, por nuestra parte está todo listo para lanzar el martes."</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CÓMO FUNCIONA -->
-    <section id="como-funciona" class="py-16 px-4 sm:px-6 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800/80">
-      <div class="max-w-5xl mx-auto space-y-10">
-        <div class="text-center space-y-2">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Pensado para reuniones reales sin fricción</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-400">Tres pasos sencillos para entender y participar con total seguridad.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold">1</div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Escucha manos libres</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Activa el modo continuo para captar automáticamente cada frase en inglés y recibir la traducción escrita y leída en tus auriculares.
-            </p>
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Columna izquierda: Propuesta de valor -->
+        <div class="lg:col-span-6 text-center lg:text-left space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>60 minutos gratis cada mes · Listo en 10 segundos</span>
           </div>
 
-          <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl font-bold">2</div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Responde en tu idioma</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Habla o escribe en español. La aplicación traduce al instante, lo reproduce por voz y lo copia automáticamente para pegarlo en el chat de Meet/Zoom.
-            </p>
-          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Participa en reuniones en inglés <span class="text-indigo-600">sin barreras de idioma</span>
+          </h1>
 
-          <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl font-bold">3</div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Salas entre 2 móviles</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              ¿Reunión presencial? Comparte un código de sala o QR para que cada persona hable y escuche la traducción directamente en su propio teléfono.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CASOS DE USO MULTIPLATAFORMA -->
-    <section id="casos-uso" class="py-16 px-4 sm:px-6">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">💻 Windows y macOS</span>
-          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Ideal para Google Meet, Zoom y Teams</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Compatible con enrutamiento de audio virtual (VB-Cable en Windows y BlackHole en Mac) y auto-copiado instantáneo al portapapeles.
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            Escucha lo que dicen en tiempo real traducido al español por texto y voz, y responde en tu idioma para que la otra persona reciba tu mensaje traducido al instante.
           </p>
-        </div>
 
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">📱 iPhone y Android (PWA)</span>
-          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Instalable en tu pantalla de inicio</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Guárdala como app nativa desde Safari o Chrome sin pasar por tiendas, con bloqueo de suspensión de pantalla durante toda la conversación.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- PLANES -->
-    <section id="planes" class="py-16 px-4 sm:px-6 bg-white dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800/80">
-      <div class="max-w-4xl mx-auto space-y-10">
-        <div class="text-center space-y-2">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empieza gratis hoy mismo</h2>
-          <p class="text-sm text-slate-600 dark:text-slate-400">Sin tarjeta de crédito para comenzar.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="p-6 sm:p-8 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-6">
-            <div class="space-y-3">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Plan Gratuito</span>
-              <div class="text-3xl font-black text-slate-900 dark:text-white">0 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
-              <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-2">
-                <li>✓ 60 minutos/mes de traducción en reuniones</li>
-                <li>✓ 6 idiomas incluidos (ES, EN, FR, DE, PT, IT)</li>
-                <li>✓ Modo escucha continua y salas compartidas</li>
-                <li>✓ Exportación de actas de conversación</li>
-              </ul>
-            </div>
-            <a href="login.html?mode=signup" class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-center text-sm font-extrabold hover:opacity-90 transition-all">
-              Crear cuenta gratuita
+          <div class="pt-1 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            <a href="login.html?mode=signup" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 active:scale-95 text-center">
+              Crear cuenta gratis &rarr;
+            </a>
+            <a href="meettranslate.html?guest=1" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-200 shadow-sm transition-all hover:-translate-y-0.5 active:scale-95 text-center">
+              Probar demo en vivo
             </a>
           </div>
 
-          <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-600/15 via-blue-600/10 to-emerald-500/15 border-2 border-indigo-500/40 flex flex-col justify-between space-y-6">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">MeetTranslate Pro</span>
-                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">PRÓXIMAMENTE</span>
+          <!-- Métricas de confianza -->
+          <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-slate-500">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">✓</span>
+              <span>Windows, Mac, iPhone y Android</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">✓</span>
+              <span>6 idiomas bidireccionales</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Ilustración visual explicativa + Tarjeta de diálogo animada -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative mx-auto max-w-lg bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xl shadow-slate-200/70 space-y-5">
+            <!-- Cabecera visual del diagrama -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-1.5 text-xs font-bold text-slate-500">Flujo de Traducción Simultánea</span>
               </div>
-              <div class="text-3xl font-black text-slate-900 dark:text-white">9,99 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
-              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 pt-2">
-                <li>✓ Minutos ilimitados en videollamadas</li>
-                <li>✓ Voces neuronales ultra-naturales</li>
-                <li>✓ Resúmenes automáticos de reuniones con IA</li>
-                <li>✓ Historial sincronizado en la nube</li>
+              <!-- Ondas de voz animadas -->
+              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70">
+                <span class="w-1 h-3 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0s"></span>
+                <span class="w-1 h-4 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0.2s"></span>
+                <span class="w-1 h-2.5 bg-emerald-500 rounded-full wave-bar" style="animation-delay: 0.4s"></span>
+                <span class="ml-1 text-[11px] font-bold text-emerald-700">En vivo</span>
+              </div>
+            </div>
+
+            <!-- Esquema SVG explicativo: Interlocutor -> IA Traductora -> Tú -->
+            <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/70">
+              <svg viewBox="0 0 460 115" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama explicativo de traducción bidireccional entre inglés y español">
+                <!-- Nodo Izquierdo: Interlocutor Inglés -->
+                <rect x="8" y="14" width="128" height="86" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <circle cx="42" cy="44" r="14" fill="#ECFDF5" />
+                <text x="42" y="49" text-anchor="middle" font-size="14">🇺🇸</text>
+                <text x="64" y="42" fill="#0F172A" font-size="11" font-weight="800">Interlocutor</text>
+                <text x="64" y="56" fill="#059669" font-size="10" font-weight="700">Habla Inglés</text>
+                <rect x="22" y="72" width="100" height="16" rx="8" fill="#D1FAE5" />
+                <text x="72" y="83" text-anchor="middle" fill="#065F46" font-size="9" font-weight="700">🎙️ Captura de voz</text>
+
+                <!-- Líneas animadas de conexión -->
+                <path d="M138 44 H188" stroke="#10B981" stroke-width="2.5" class="dash-animated" />
+                <path d="M272 72 H322" stroke="#4F46E5" stroke-width="2.5" class="dash-animated" />
+
+                <!-- Nodo Central: Motor MeetTranslate -->
+                <rect x="190" y="20" width="80" height="74" rx="18" fill="#4F46E5" />
+                <text x="230" y="51" text-anchor="middle" fill="#FFFFFF" font-size="18">⚡</text>
+                <text x="230" y="68" text-anchor="middle" fill="#E0E7FF" font-size="9.5" font-weight="800">Traducción</text>
+                <text x="230" y="80" text-anchor="middle" fill="#C7D2FE" font-size="8.5" font-weight="600">&lt; 1 seg</text>
+
+                <!-- Nodo Derecho: Tú en Español -->
+                <rect x="324" y="14" width="128" height="86" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <circle cx="358" cy="44" r="14" fill="#EEF2FF" />
+                <text x="358" y="49" text-anchor="middle" font-size="14">🇪🇸</text>
+                <text x="380" y="42" fill="#0F172A" font-size="11" font-weight="800">Tú respondes</text>
+                <text x="380" y="56" fill="#4F46E5" font-size="10" font-weight="700">En Español</text>
+                <rect x="338" y="72" width="100" height="16" rx="8" fill="#E0E7FF" />
+                <text x="388" y="83" text-anchor="middle" fill="#3730A3" font-size="9" font-weight="700">🔊 Texto + Audio</text>
+              </svg>
+            </div>
+
+            <!-- Burbujas de ejemplo interactivas -->
+            <div class="space-y-3">
+              <div class="animate-float rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-3.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 mb-1">
+                  <span>🇺🇸 Escuchas en Español (Texto + Auriculares)</span>
+                  <span>10:14</span>
+                </div>
+                <p class="text-sm font-extrabold text-slate-900">«¿Podemos revisar el presupuesto antes del viernes?»</p>
+                <p class="text-xs text-slate-500 mt-0.5 italic">"Can we review the budget before Friday?"</p>
+              </div>
+
+              <div class="animate-float-delayed rounded-2xl bg-indigo-50/85 border border-indigo-200/80 p-3.5 ml-5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 mb-1">
+                  <span>🇪🇸 Respondes en Español &rarr; Envías en Inglés</span>
+                  <span>📋 Copiado</span>
+                </div>
+                <p class="text-sm font-extrabold text-slate-900">«Yes, I will send you the updated proposal today.»</p>
+                <p class="text-xs text-slate-500 mt-0.5 italic">"Sí, te enviaré la propuesta actualizada hoy mismo."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CÓMO FUNCIONA CON ILUSTRACIONES EXPLICATIVAS -->
+    <section id="como-funciona" class="py-16 sm:py-24 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+      <div class="max-w-6xl mx-auto space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-3 reveal-on-scroll">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Proceso en 3 pasos</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Diseñado para que te centres en la reunión, no en el idioma</h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            Sin configuraciones complicadas. Abre la aplicación en tu ordenador o móvil y empieza a conversar.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <!-- Paso 1 -->
+          <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
+            <div class="rounded-2xl bg-emerald-50/90 border border-emerald-100 p-4 flex items-center justify-center">
+              <!-- Ilustración SVG Paso 1: Escucha continua -->
+              <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
+                <rect x="25" y="18" width="170" height="74" rx="14" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" />
+                <circle cx="62" cy="55" r="20" fill="#10B981" />
+                <path d="M62 45v12m0 0a5 5 0 005-5v-4a5 5 0 00-10 0v4a5 5 0 005 5zm-8 0a8 8 0 0016 0m-8 8v4" stroke="#FFF" stroke-width="2" stroke-linecap="round" />
+                <rect x="94" y="38" width="84" height="10" rx="5" fill="#D1FAE5" />
+                <rect x="94" y="54" width="66" height="8" rx="4" fill="#E2E8F0" />
+                <rect x="94" y="68" width="48" height="8" rx="4" fill="#ECFDF5" />
+              </svg>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">1</span>
+              <span>Escucha continua manos libres</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Captura automática de voz</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Activa el interruptor de <strong>Escucha Continua</strong>. Cada frase de tu interlocutor se transcribe y traduce al español en tiempo real sin que pulses ningún botón.
+            </p>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
+            <div class="rounded-2xl bg-indigo-50/90 border border-indigo-100 p-4 flex items-center justify-center">
+              <!-- Ilustración SVG Paso 2: Respuesta y auto-copiado -->
+              <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
+                <rect x="20" y="16" width="115" height="44" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" />
+                <text x="34" y="35" fill="#4F46E5" font-size="9.5" font-weight="800">🇪🇸 Hablas Español</text>
+                <rect x="34" y="42" width="82" height="7" rx="3.5" fill="#E0E7FF" />
+
+                <rect x="85" y="52" width="115" height="44" rx="12" fill="#4F46E5" />
+                <text x="99" y="71" fill="#FFFFFF" font-size="9.5" font-weight="800">🇺🇸 Sale en Inglés</text>
+                <text x="99" y="84" fill="#C7D2FE" font-size="8.5" font-weight="600">🔊 Voz + 📋 Portapapeles</text>
+              </svg>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-700">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">2</span>
+              <span>Respuesta instantánea</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Habla o escribe en español</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pulsa <strong>Hablar Español</strong> o usa el teclado. La app lo traduce al inglés, lo lee en voz alta y lo copia al portapapeles para pegarlo en el chat de la reunión.
+            </p>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="reveal-on-scroll rounded-3xl bg-[#fafafc] border border-slate-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4">
+            <div class="rounded-2xl bg-sky-50/90 border border-sky-100 p-4 flex items-center justify-center">
+              <!-- Ilustración SVG Paso 3: Dos móviles sincronizados -->
+              <svg viewBox="0 0 220 110" class="w-full h-28" fill="none">
+                <rect x="36" y="14" width="54" height="82" rx="11" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
+                <text x="63" y="48" text-anchor="middle" font-size="16">📱</text>
+                <text x="63" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Móvil A (ES)</text>
+
+                <path d="M94 55 H126" stroke="#0284C7" stroke-width="2.5" class="dash-animated" />
+                <circle cx="110" cy="55" r="10" fill="#0284C7" />
+                <text x="110" y="58" text-anchor="middle" fill="#FFF" font-size="9" font-weight="800">🔗</text>
+
+                <rect x="130" y="14" width="54" height="82" rx="11" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
+                <text x="157" y="48" text-anchor="middle" font-size="16">📱</text>
+                <text x="157" y="66" text-anchor="middle" fill="#0369A1" font-size="8.5" font-weight="800">Móvil B (EN)</text>
+              </svg>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-700">
+              <span class="w-6 h-6 rounded-full bg-sky-100 flex items-center justify-center">3</span>
+              <span>Salas sincronizadas</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Conecta 2 dispositivos en vivo</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Comparte tu código de sala (ej. <code class="px-1.5 py-0.5 rounded bg-slate-200/70 font-mono text-xs">MEET-482</code>). Cada participante ve y escucha la traducción directamente en su móvil.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: ESCENARIOS DE USO (ORDENADOR + MÓVIL) -->
+    <section id="escenarios" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#fafafc]">
+      <div class="max-w-6xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Versatilidad total</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Adaptado a tu forma de trabajar</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Tarjeta Ordenador -->
+          <div class="reveal-on-scroll rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-extrabold">💻 Windows y macOS</span>
+                <span class="text-xs font-semibold text-slate-400">Zoom · Meet · Teams</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Videollamadas profesionales sin estrés</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Úsalo en una pestaña junto a tu videollamada o conecta cables virtuales gratuitos (<strong>VB-Cable</strong> en Windows / <strong>BlackHole</strong> en Mac) para capturar el audio interno con claridad cristalina.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md">🖥️</div>
+              <div class="text-xs text-slate-600">
+                <strong class="text-slate-900 block">Auto-copiado inteligente incluido</strong>
+                Cada respuesta que dices en español se copia sola lista para hacer <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">Ctrl+V</kbd> en el chat.
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta Móvil -->
+          <div class="reveal-on-scroll rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-extrabold">📱 iPhone y Android</span>
+                <span class="text-xs font-semibold text-slate-400">App Web Instalable (PWA)</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tu intérprete de bolsillo en cualquier lugar</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Añádelo a la pantalla de inicio de tu iPhone o Android desde Safari o Chrome. Funciona a pantalla completa, evita que se apague la pantalla y te permite descargar el acta al terminar.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md">🎧</div>
+              <div class="text-xs text-slate-600">
+                <strong class="text-slate-900 block">Compatible con auriculares Bluetooth</strong>
+                Escucha la traducción en español directamente en tu oído mientras lees la transcripción en pantalla.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: PLANES TRANSPARENTES -->
+    <section id="planes" class="py-16 sm:py-24 px-4 sm:px-6 bg-white border-t border-slate-200/80">
+      <div class="max-w-4xl mx-auto space-y-10">
+        <div class="text-center space-y-2 reveal-on-scroll">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Empieza hoy</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Planes sencillos y transparentes</h2>
+          <p class="text-sm text-slate-600">Regístrate gratis sin tarjeta de crédito y comienza a traducir tus reuniones.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+          <!-- Plan Free -->
+          <div class="reveal-on-scroll p-7 sm:p-8 rounded-3xl bg-[#fafafc] border border-slate-200 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">PLAN GRATUITO</span>
+              <div class="text-4xl font-extrabold text-slate-900">0 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
+              <p class="text-xs text-slate-500">Perfecto para reuniones semanales y uso diario.</p>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2">
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 60 minutos/mes de traducción en vivo</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> 6 idiomas incluidos (ES, EN, FR, DE, PT, IT)</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Modo escucha continua y salas compartidas</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Copia instantánea del acta de reunión</li>
               </ul>
             </div>
-            <a href="login.html?mode=signup" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-center text-sm font-extrabold shadow-lg shadow-indigo-600/25 transition-all">
-              Registrarse para acceso anticipado
+            <a href="login.html?mode=signup" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-center text-sm font-extrabold transition-all active:scale-95">
+              Crear cuenta gratis
+            </a>
+          </div>
+
+          <!-- Plan Pro -->
+          <div class="reveal-on-scroll p-7 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/90 border-2 border-indigo-600/30 shadow-xl shadow-indigo-100/60 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">MEETTRANSLATE PRO</span>
+                <span class="text-[11px] font-bold text-indigo-600">PRÓXIMAMENTE</span>
+              </div>
+              <div class="text-4xl font-extrabold text-slate-900">9,99 € <span class="text-sm font-medium text-slate-500">/ mes</span></div>
+              <p class="text-xs text-slate-500">Para profesionales con reuniones internacionales diarias.</p>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2">
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Minutos ilimitados en videollamadas</li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Voces neuronales con entonación natural</li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Resúmenes automáticos con IA al finalizar</li>
+                <li class="flex items-center gap-2"><span class="text-indigo-600 font-bold">✓</span> Historial guardado en la nube</li>
+              </ul>
+            </div>
+            <a href="login.html?mode=signup" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-center text-sm font-extrabold shadow-lg shadow-indigo-600/20 transition-all active:scale-95">
+              Unirme al acceso anticipado
             </a>
           </div>
         </div>
@@ -221,29 +417,44 @@
     </section>
   </main>
 
-  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>© 2026 MeetTranslate Pro · Comunicación global sin barreras</span>
-      <div class="flex items-center gap-4">
-        <a href="login.html" class="hover:text-indigo-400">Acceso Usuarios</a>
-        <a href="meetranslate.html?guest=1" class="hover:text-indigo-400">Demo Interactiva</a>
+  <footer class="bg-[#fafafc] border-t border-slate-200/80 py-8 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-bold text-slate-700">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+        <span>MeetTranslate Pro · Comunicación global sin barreras</span>
+      </div>
+      <div class="flex items-center gap-5 font-semibold">
+        <a href="login.html" class="hover:text-indigo-600 transition-colors">Iniciar sesión</a>
+        <a href="meettranslate.html?guest=1" class="hover:text-indigo-600 transition-colors">Probar Demo</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // Si el usuario ya tiene sesión activa iniciada, mostrar acceso directo a la app en la cabecera
     (function () {
+      // Animación de aparición progresiva al hacer scroll
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
+
+      // Si el usuario ya inició sesión previamente, mostrar botón directo al traductor
       try {
         const rawUser = localStorage.getItem('meettranslate_user_profile_v1');
         if (rawUser) {
           const user = JSON.parse(rawUser);
           if (user && !user.isGuest) {
-            const headerActions = document.querySelector('header .flex.items-center.gap-2\\.5');
+            const headerActions = document.getElementById('header-auth-actions');
             if (headerActions) {
               headerActions.innerHTML = `
-                <a href="meetranslate.html" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all">
-                  Ir a mi Traductor (${user.fullName || 'App'}) &rarr;
+                <a href="meettranslate.html" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all">
+                  Abrir Traductor (${user.fullName || 'Mi cuenta'}) &rarr;
                 </a>
               `;
             }
