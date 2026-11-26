@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>MeetTranslate Pro · Acceso y Registro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#090d16]/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-base font-extrabold tracking-tight block leading-none">MeetTranslate <span class="text-indigo-500">Pro</span></span>
+          <span id="db-connection-badge" class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Modo Local (Demo)</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          &larr; Portada
+        </a>
+        <button id="open-supabase-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all active:scale-95">
+          ⚡ Supabase
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL DE ACCESO -->
+  <main class="flex-1 flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+
+      <div class="text-center space-y-1.5">
+        <h1 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Bienvenido a MeetTranslate</h1>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Crea tu cuenta gratuita (60 min/mes) o inicia sesión para entrar al traductor.</p>
+      </div>
+
+      <!-- SELECTOR PESTAÑAS -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <button id="tab-signup" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow transition-all">
+          Crear cuenta gratis
+        </button>
+        <button id="tab-login" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+          Iniciar sesión
+        </button>
+      </div>
+
+      <!-- CAJA DE FEEDBACK / ERRORES -->
+      <div id="auth-message" class="hidden p-3.5 rounded-2xl text-xs font-medium leading-relaxed"></div>
+
+      <!-- FORMULARIO -->
+      <form id="auth-form" class="space-y-4">
+        <div id="field-name-wrap">
+          <label for="input-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tu nombre</label>
+          <input id="input-name" type="text" placeholder="Ej. Carlos García" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="input-email" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+          <input id="input-email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="input-password" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña (mínimo 6 caracteres)</label>
+          <input id="input-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="field-langs-wrap" class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="select-native-lang" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Tu idioma nativo</label>
+            <select id="select-native-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="es" selected>🇪🇸 Español</option>
+              <option value="en">🇺🇸 Inglés</option>
+              <option value="fr">🇫🇷 Francés</option>
+              <option value="de">🇩🇪 Alemán</option>
+              <option value="pt">🇧🇷 Portugués</option>
+              <option value="it">🇮🇹 Italiano</option>
+            </select>
+          </div>
+          <div>
+            <label for="select-partner-lang" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Idioma reunión</label>
+            <select id="select-partner-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              <option value="en" selected>🇺🇸 Inglés</option>
+              <option value="es">🇪🇸 Español</option>
+              <option value="fr">🇫🇷 Francés</option>
+              <option value="de">🇩🇪 Alemán</option>
+              <option value="pt">🇧🇷 Portugués</option>
+              <option value="it">🇮🇹 Italiano</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="submit-auth-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition-all active:scale-95">
+          Crear cuenta gratis y entrar &rarr;
+        </button>
+      </form>
+
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
+        <span class="bg-white dark:bg-slate-900 px-3 text-[11px] font-semibold text-slate-400 uppercase">o también</span>
+        <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
+      </div>
+
+      <!-- ACCESO INVITADO -->
+      <button id="guest-entry-btn" type="button" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold transition-all active:scale-95">
+        Entrar como Invitado (sin registro)
+      </button>
+    </div>
+  </main>
+
+  <footer class="py-4 text-center text-[11px] text-slate-500">
+    MeetTranslate Pro · Tus credenciales se almacenan de forma segura.
+  </footer>
+
+  <!-- MODAL DE CONFIGURACIÓN DE SUPABASE -->
+  <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white">⚡ Conectar Base de Datos Supabase</h2>
+        <button id="close-supabase-btn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white text-xs font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        Pega aquí la <strong>Project URL</strong> y la <strong>Anon Public Key</strong> de tu proyecto en Supabase para guardar usuarios y salas en la nube.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Project URL</label>
+          <input id="sb-url-input" type="url" placeholder="https://tu-proyecto.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Anon Public Key</label>
+          <input id="sb-key-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button id="save-sb-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-all">
+          💾 Guardar y Conectar
+        </button>
+        <button id="clear-sb-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
+          Desconectar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // CONFIGURACIÓN DE SUPABASE (Opcional: pegar claves aquí para producción)
+      // =========================================================================
+      const DEFAULT_SUPABASE_URL = 'https://xcnlutyagqekwjbsgkpu.supabase.co';
+      const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
+
+      const SUPABASE_CONFIG_KEY = 'meettranslate_supabase_config_v1';
+      const LOCAL_USER_STORAGE_KEY = 'meettranslate_user_profile_v1';
+      const LANG_PREFS_KEY = 'meettranslate_lang_prefs_v1';
+
+      let authMode = 'signup';
+      let supabaseClient = null;
+
+      const els = {
+        tabSignup: document.getElementById('tab-signup'),
+        tabLogin: document.getElementById('tab-login'),
+        fieldNameWrap: document.getElementById('field-name-wrap'),
+        fieldLangsWrap: document.getElementById('field-langs-wrap'),
+        inputName: document.getElementById('input-name'),
+        inputEmail: document.getElementById('input-email'),
+        inputPassword: document.getElementById('input-password'),
+        selectNativeLang: document.getElementById('select-native-lang'),
+        selectPartnerLang: document.getElementById('select-partner-lang'),
+        authForm: document.getElementById('auth-form'),
+        submitAuthBtn: document.getElementById('submit-auth-btn'),
+        authMessage: document.getElementById('auth-message'),
+        guestEntryBtn: document.getElementById('guest-entry-btn'),
+        dbBadge: document.getElementById('db-connection-badge'),
+        openSupabaseBtn: document.getElementById('open-supabase-btn'),
+        supabaseModal: document.getElementById('supabase-modal'),
+        closeSupabaseBtn: document.getElementById('close-supabase-btn'),
+        sbUrlInput: document.getElementById('sb-url-input'),
+        sbKeyInput: document.getElementById('sb-key-input'),
+        saveSbBtn: document.getElementById('save-sb-btn'),
+        clearSbBtn: document.getElementById('clear-sb-btn')
+      };
+
+      function showMessage(text, isError) {
+        els.authMessage.textContent = text;
+        els.authMessage.classList.remove('hidden', 'bg-rose-500/15', 'text-rose-600', 'dark:text-rose-300', 'border', 'border-rose-500/30', 'bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300', 'border-emerald-500/30');
+        if (isError) {
+          els.authMessage.classList.add('bg-rose-500/15', 'text-rose-600', 'dark:text-rose-300', 'border', 'border-rose-500/30');
+        } else {
+          els.authMessage.classList.add('bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300', 'border', 'border-emerald-500/30');
+        }
+      }
+
+      function setMode(mode) {
+        authMode = mode;
+        els.authMessage.classList.add('hidden');
+        if (mode === 'signup') {
+          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow transition-all';
+          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+          els.fieldNameWrap.classList.remove('hidden');
+          els.fieldLangsWrap.classList.remove('hidden');
+          els.submitAuthBtn.textContent = 'Crear cuenta gratis y entrar →';
+        } else {
+          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow transition-all';
+          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+          els.fieldNameWrap.classList.add('hidden');
+          els.fieldLangsWrap.classList.add('hidden');
+          els.submitAuthBtn.textContent = 'Iniciar sesión y entrar →';
+        }
+      }
+
+      function getSupabaseConfig() {
+        if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
+          return { url: DEFAULT_SUPABASE_URL.trim(), anonKey: DEFAULT_SUPABASE_ANON_KEY.trim(), isHardcoded: true };
+        }
+        try {
+          const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.url && parsed.anonKey) return { ...parsed, isHardcoded: false };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function initSupabase() {
+        const cfg = getSupabaseConfig();
+        if (cfg && cfg.isHardcoded && els.openSupabaseBtn) {
+          els.openSupabaseBtn.classList.add('hidden');
+        } else if (els.openSupabaseBtn) {
+          els.openSupabaseBtn.classList.remove('hidden');
+        }
+
+        if (cfg && window.supabase) {
+          try {
+            let cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey);
+            els.dbBadge.textContent = '⚡ Supabase Cloud Conectado';
+            els.dbBadge.className = 'text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
+            els.sbUrlInput.value = cleanUrl;
+            els.sbKeyInput.value = cfg.anonKey;
+            return;
+          } catch (e) {
+            console.error('Error inicializando Supabase:', e);
+          }
+        }
+        supabaseClient = null;
+        els.dbBadge.textContent = 'Modo Local (Demo)';
+        els.dbBadge.className = 'text-[10px] font-semibold text-amber-600 dark:text-amber-400';
+      }
+
+      function goToApp(profile) {
+        try {
+          localStorage.setItem(LOCAL_USER_STORAGE_KEY, JSON.stringify(profile));
+          localStorage.setItem(LANG_PREFS_KEY, JSON.stringify({
+            nativeLang: profile.nativeLang || 'es',
+            partnerLang: profile.partnerLang || 'en'
+          }));
+        } catch (e) {}
+
+        showMessage('¡Acceso correcto! Entrando en MeetTranslate Pro...', false);
+
+        setTimeout(() => {
+          const isPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
+          if (isPreview) {
+            showMessage('Sesión guardada correctamente (' + profile.email + '). Abre la vista previa de meetranslate.html para usar el traductor.', false);
+            return;
+          }
+          try {
+            const targetUrl = new URL('meetranslate.html', window.location.href).toString();
+            window.location.assign(targetUrl);
+          } catch (err) {
+            showMessage('Sesión iniciada. Navega a meetranslate.html para continuar.', false);
+          }
+        }, 450);
+      }
+
+      els.authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = els.inputEmail.value.trim();
+        const password = els.inputPassword.value;
+        const fullName = els.inputName.value.trim() || email.split('@')[0];
+        const nativeLang = els.selectNativeLang.value || 'es';
+        const partnerLang = els.selectPartnerLang.value || 'en';
+
+        if (!email || password.length < 6) {
+          showMessage('Introduce un correo válido y una contraseña de al menos 6 caracteres.', true);
+          return;
+        }
+
+        els.submitAuthBtn.disabled = true;
+        els.submitAuthBtn.textContent = 'Verificando...';
+
+        try {
+          if (supabaseClient) {
+            if (authMode === 'signup') {
+              const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName, native_lang: nativeLang } }
+              });
+              if (error) throw error;
+
+              const userId = data?.user?.id || 'sb-' + Date.now();
+              await supabaseClient.from('profiles').upsert({
+                id: userId,
+                email,
+                full_name: fullName,
+                native_lang: nativeLang,
+                plan: 'free',
+                minutes_used: 0
+              });
+
+              goToApp({
+                id: userId,
+                email,
+                fullName,
+                nativeLang,
+                partnerLang,
+                plan: 'free',
+                minutesUsed: 0,
+                isGuest: false
+              });
+            } else {
+              const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+
+              const userId = data.user.id;
+              const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
+
+              goToApp({
+                id: userId,
+                email,
+                fullName: prof?.full_name || data.user.user_metadata?.full_name || fullName,
+                nativeLang: prof?.native_lang || 'es',
+                partnerLang: 'en',
+                plan: prof?.plan || 'free',
+                minutesUsed: Number(prof?.minutes_used || 0),
+                isGuest: false
+              });
+            }
+          } else {
+            // Modo local sin Supabase configurado
+            goToApp({
+              id: 'local-' + Date.now(),
+              email,
+              fullName,
+              nativeLang,
+              partnerLang,
+              plan: 'free',
+              minutesUsed: 0,
+              isGuest: false
+            });
+          }
+        } catch (err) {
+          showMessage(err.message || 'No se pudo completar el acceso. Revisa tus datos o la conexión con Supabase.', true);
+        } finally {
+          els.submitAuthBtn.disabled = false;
+          setMode(authMode);
+        }
+      });
+
+      els.guestEntryBtn.addEventListener('click', () => {
+        goToApp({
+          id: 'guest-' + Math.floor(1000 + Math.random() * 9000),
+          email: 'invitado@meetranslate.app',
+          fullName: 'Invitado',
+          nativeLang: 'es',
+          partnerLang: 'en',
+          plan: 'free',
+          minutesUsed: 0,
+          isGuest: true
+        });
+      });
+
+      els.tabSignup.addEventListener('click', () => setMode('signup'));
+      els.tabLogin.addEventListener('click', () => setMode('login'));
+
+      els.openSupabaseBtn.addEventListener('click', () => els.supabaseModal.classList.remove('hidden'));
+      els.closeSupabaseBtn.addEventListener('click', () => els.supabaseModal.classList.add('hidden'));
+
+      els.saveSbBtn.addEventListener('click', () => {
+        const url = els.sbUrlInput.value.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+        const anonKey = els.sbKeyInput.value.trim();
+        if (!url || !anonKey) {
+          showMessage('Rellena tanto Project URL como Anon Public Key.', true);
+          return;
+        }
+        localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+        initSupabase();
+        els.supabaseModal.classList.add('hidden');
+        showMessage('¡Supabase conectado! Ya puedes crear tu cuenta o iniciar sesión.', false);
+      });
+
+      els.clearSbBtn.addEventListener('click', () => {
+        localStorage.removeItem(SUPABASE_CONFIG_KEY);
+        els.sbUrlInput.value = '';
+        els.sbKeyInput.value = '';
+        initSupabase();
+        els.supabaseModal.classList.add('hidden');
+        showMessage('Supabase desconectado. Usando modo local.', false);
+      });
+
+      // Inicializar parámetros URL (?mode=login o ?mode=signup)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'login') {
+        setMode('login');
+      } else {
+        setMode('signup');
+      }
+
+      initSupabase();
+    })();
+  </script>
+</body>
+</html>
