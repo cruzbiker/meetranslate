@@ -6,55 +6,39 @@
   <meta name="theme-color" content="#ffffff" />
   <title>MeetTranslate Pro · Acceso y Registro</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #fafafc;
-      color: #0f172a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFAFC;
     }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-card-in {
-      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    h1, h2 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
   </style>
 </head>
-<body class="bg-[#fafafc] text-slate-900 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
+<body class="text-slate-900 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
 
-  <!-- CABECERA -->
-  <header class="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- BARRA SUPERIOR -->
+  <header class="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center shadow-md shadow-indigo-500/20">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-500/20">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           </svg>
         </div>
         <div>
           <span class="text-base font-extrabold tracking-tight block leading-none text-slate-900">MeetTranslate <span class="text-indigo-600">Pro</span></span>
-          <span id="db-connection-badge" class="text-[10px] font-bold text-emerald-600">⚡ Nube Sincronizada</span>
+          <span id="db-connection-badge" class="text-[11px] font-semibold text-emerald-600">⚡ Nube Sincronizada</span>
         </div>
       </a>
 
       <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
           &larr; Volver a portada
         </a>
         <button id="open-supabase-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all">
@@ -64,151 +48,148 @@
     </div>
   </header>
 
-  <!-- CONTENIDO DIVIDIDO (EXPLICACIÓN VISUAL + FORMULARIO) -->
-  <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
-    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <!-- CONTENIDO PRINCIPAL DE ACCESO (MÓVIL: FORMULARIO ARRIBA | ESCRITORIO: 2 COLUMNAS) -->
+  <main class="flex-1 flex items-center justify-center px-4 py-5 sm:py-10">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
 
-      <!-- Panel Izquierdo: Ilustración explicativa de valor (Visible en escritorio y resumido en móvil) -->
-      <div class="lg:col-span-5 space-y-6 animate-card-in">
-        <div class="rounded-3xl bg-white border border-slate-200/90 p-6 shadow-lg shadow-slate-200/50 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">
-            <span>🌍 Tu asistente personal de idiomas</span>
-          </div>
+      <!-- TARJETA INFORMATIVA: order-2 en móvil (abajo), lg:order-1 en escritorio (izquierda) -->
+      <div class="order-2 lg:order-1 bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 space-y-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+          🌍 Tu asistente personal de idiomas
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Habla con confianza en cualquier reunión internacional
+        </h2>
 
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
-            Habla con confianza en cualquier reunión internacional
-          </h2>
+        <!-- Ilustración explicativa SVG -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-100 p-4">
+          <svg viewBox="0 0 360 150" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="14" width="215" height="52" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+            <circle cx="42" cy="40" r="14" fill="#D1FAE5"/>
+            <text x="66" y="36" fill="#065F46" font-size="11" font-weight="700" font-family="sans-serif">Ellos hablan en Inglés</text>
+            <text x="66" y="52" fill="#475569" font-size="10" font-family="sans-serif">Tú lo lees y oyes en Español</text>
 
-          <!-- Ilustración SVG explicativa del espacio de trabajo -->
-          <div class="rounded-2xl bg-gradient-to-br from-indigo-50/80 via-slate-50 to-emerald-50/80 border border-slate-200/70 p-4">
-            <svg viewBox="0 0 320 145" class="w-full h-auto" fill="none">
-              <!-- Tarjeta superior: Escucha -->
-              <rect x="14" y="12" width="210" height="52" rx="14" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" />
-              <circle cx="40" cy="38" r="14" fill="#ECFDF5" />
-              <text x="40" y="43" text-anchor="middle" font-size="14">🇺🇸</text>
-              <text x="64" y="34" fill="#065F46" font-size="10" font-weight="800">Ellos hablan en Inglés</text>
-              <text x="64" y="49" fill="#475569" font-size="9.5">Tú lo lees y oyes en Español</text>
-
-              <!-- Tarjeta inferior: Respuesta -->
-              <rect x="96" y="78" width="210" height="52" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" />
-              <circle cx="122" cy="104" r="14" fill="#EEF2FF" />
-              <text x="122" y="109" text-anchor="middle" font-size="14">🇪🇸</text>
-              <text x="146" y="100" fill="#3730A3" font-size="10" font-weight="800">Tú respondes en Español</text>
-              <text x="146" y="115" fill="#475569" font-size="9.5">Ellos reciben texto y voz en Inglés</text>
-            </svg>
-          </div>
-
-          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-            <li class="flex items-center gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">✓</span>
-              <span><strong>60 minutos gratis</strong> renovables cada mes.</span>
-            </li>
-            <li class="flex items-center gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">✓</span>
-              <span>Sincronización en tiempo real entre móvil y PC.</span>
-            </li>
-            <li class="flex items-center gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">✓</span>
-              <span>Sin tarjeta de crédito ni compromisos.</span>
-            </li>
-          </ul>
+            <rect x="128" y="84" width="215" height="52" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+            <circle cx="154" cy="110" r="14" fill="#E0E7FF"/>
+            <text x="178" y="106" fill="#3730A3" font-size="11" font-weight="700" font-family="sans-serif">Tú respondes en Español</text>
+            <text x="178" y="122" fill="#475569" font-size="10" font-family="sans-serif">Ellos reciben texto y voz en Inglés</text>
+          </svg>
         </div>
+
+        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <span><strong>60 minutos gratis</strong> renovables cada mes.</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <span>Sincronización en tiempo real entre móvil y PC.</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <span>Sin tarjeta de crédito ni compromisos.</span>
+          </li>
+        </ul>
       </div>
 
-      <!-- Panel Derecho: Formulario limpio de Registro / Login -->
-      <div class="lg:col-span-7">
-        <div class="w-full max-w-md mx-auto bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-slate-200/70 space-y-6 animate-card-in">
-          <div class="text-center space-y-1">
-            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Accede a tu cuenta</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Elige crear una cuenta nueva o entra con tu correo.</p>
-          </div>
+      <!-- FORMULARIO "ACCEDE A TU CUENTA": order-1 en móvil (primero arriba), lg:order-2 en escritorio (derecha) -->
+      <div class="order-1 lg:order-2 bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 space-y-5">
+        <div class="text-center space-y-1">
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Accede a tu cuenta</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Elige crear una cuenta nueva o entra con tu correo.</p>
+        </div>
 
-          <!-- PESTAÑAS -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
-            <button id="tab-signup" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition-all">
-              Crear cuenta gratis
-            </button>
-            <button id="tab-login" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
-              Iniciar sesión
-            </button>
-          </div>
-
-          <!-- FEEDBACK -->
-          <div id="auth-message" class="hidden p-3.5 rounded-2xl text-xs font-semibold leading-relaxed"></div>
-
-          <!-- FORMULARIO -->
-          <form id="auth-form" class="space-y-4">
-            <div id="field-name-wrap">
-              <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">Tu nombre</label>
-              <input id="input-name" type="text" placeholder="Ej. Carlos García" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-            </div>
-
-            <div>
-              <label for="input-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo electrónico</label>
-              <input id="input-email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-            </div>
-
-            <div>
-              <label for="input-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña (mínimo 6 caracteres)</label>
-              <input id="input-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-            </div>
-
-            <div id="field-langs-wrap" class="grid grid-cols-2 gap-3 pt-1">
-              <div>
-                <label for="select-native-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Tu idioma nativo</label>
-                <select id="select-native-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="es" selected>🇪🇸 Español</option>
-                  <option value="en">🇺🇸 Inglés</option>
-                  <option value="fr">🇫🇷 Francés</option>
-                  <option value="de">🇩🇪 Alemán</option>
-                  <option value="pt">🇧🇷 Portugués</option>
-                  <option value="it">🇮🇹 Italiano</option>
-                </select>
-              </div>
-              <div>
-                <label for="select-partner-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Idioma reunión</label>
-                <select id="select-partner-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="en" selected>🇺🇸 Inglés</option>
-                  <option value="es">🇪🇸 Español</option>
-                  <option value="fr">🇫🇷 Francés</option>
-                  <option value="de">🇩🇪 Alemán</option>
-                  <option value="pt">🇧🇷 Portugués</option>
-                  <option value="it">🇮🇹 Italiano</option>
-                </select>
-              </div>
-            </div>
-
-            <button id="submit-auth-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
-              Crear cuenta gratis y entrar &rarr;
-            </button>
-          </form>
-
-          <div class="relative flex items-center justify-center">
-            <div class="border-t border-slate-200 w-full"></div>
-            <span class="bg-white px-3 text-[11px] font-bold text-slate-400 uppercase">o acceso rápido</span>
-            <div class="border-t border-slate-200 w-full"></div>
-          </div>
-
-          <!-- ACCESO INVITADO -->
-          <button id="guest-entry-btn" type="button" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-bold transition-all active:scale-95">
-            Probar ahora como Invitado (sin registro)
+        <!-- SELECTOR PESTAÑAS -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+          <button id="tab-signup" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all">
+            Crear cuenta gratis
+          </button>
+          <button id="tab-login" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            Iniciar sesión
           </button>
         </div>
+
+        <!-- CAJA DE FEEDBACK / ERRORES -->
+        <div id="auth-message" class="hidden p-3.5 rounded-2xl text-xs font-medium leading-relaxed"></div>
+
+        <!-- FORMULARIO -->
+        <form id="auth-form" class="space-y-4">
+          <div id="field-name-wrap">
+            <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">Tu nombre</label>
+            <input id="input-name" type="text" placeholder="Ej. Carlos García" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
+          </div>
+
+          <div>
+            <label for="input-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo electrónico</label>
+            <input id="input-email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
+          </div>
+
+          <div>
+            <label for="input-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña (mínimo 6 caracteres)</label>
+            <input id="input-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
+          </div>
+
+          <div id="field-langs-wrap" class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="select-native-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Tu idioma nativo</label>
+              <select id="select-native-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="es" selected>🇪🇸 Español</option>
+                <option value="en">🇺🇸 Inglés</option>
+                <option value="fr">🇫🇷 Francés</option>
+                <option value="de">🇩🇪 Alemán</option>
+                <option value="pt">🇧🇷 Portugués</option>
+                <option value="it">🇮🇹 Italiano</option>
+              </select>
+            </div>
+            <div>
+              <label for="select-partner-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Idioma reunión</label>
+              <select id="select-partner-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="en" selected>🇺🇸 Inglés</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Francés</option>
+                <option value="de">🇩🇪 Alemán</option>
+                <option value="pt">🇧🇷 Portugués</option>
+                <option value="it">🇮🇹 Italiano</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="submit-auth-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+            Crear cuenta gratis y entrar &rarr;
+          </button>
+        </form>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase">o también</span>
+          <div class="border-t border-slate-200 w-full"></div>
+        </div>
+
+        <!-- ACCESO INVITADO -->
+        <button id="guest-entry-btn" type="button" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold transition-all active:scale-95">
+          Entrar como Invitado (sin registro)
+        </button>
       </div>
+
     </div>
   </main>
 
-  <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200/70 bg-white">
-    MeetTranslate Pro · Conexión cifrada y privada
+  <footer class="py-5 text-center text-xs text-slate-400">
+    MeetTranslate Pro · Tus credenciales están protegidas.
   </footer>
 
   <!-- MODAL DE CONFIGURACIÓN DE SUPABASE (SOLO SI NO HAY CLAVES FIJAS) -->
-  <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-extrabold text-slate-900">⚡ Conectar Base de Datos Supabase</h2>
-        <button id="close-supabase-btn" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-bold">✕</button>
+        <button id="close-supabase-btn" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 text-xs font-bold">✕</button>
       </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Pega aquí la <strong>Project URL</strong> y la <strong>Anon Public Key</strong> de tu proyecto en Supabase.
+      </p>
+
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Project URL</label>
@@ -219,8 +200,9 @@
           <input id="sb-key-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
         </div>
       </div>
+
       <div class="flex flex-wrap gap-2 pt-1">
-        <button id="save-sb-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all">
+        <button id="save-sb-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all">
           💾 Guardar y Conectar
         </button>
         <button id="clear-sb-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
@@ -233,7 +215,7 @@
   <script>
     (function () {
       // =========================================================================
-      // CONFIGURACIÓN DE SUPABASE EN PRODUCCIÓN
+      // CONFIGURACIÓN DE SUPABASE (Producción conectada)
       // =========================================================================
       const DEFAULT_SUPABASE_URL = 'https://xcnlutyagqekwjbsgkpu.supabase.co';
       const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
@@ -271,7 +253,11 @@
 
       function showMessage(text, isError) {
         els.authMessage.textContent = text;
-        els.authMessage.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+        els.authMessage.classList.remove(
+          'hidden',
+          'bg-rose-50', 'text-rose-700', 'border', 'border-rose-200',
+          'bg-emerald-50', 'text-emerald-700', 'border-emerald-200'
+        );
         if (isError) {
           els.authMessage.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
         } else {
@@ -283,14 +269,14 @@
         authMode = mode;
         els.authMessage.classList.add('hidden');
         if (mode === 'signup') {
-          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition-all';
-          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all';
+          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
           els.fieldNameWrap.classList.remove('hidden');
           els.fieldLangsWrap.classList.remove('hidden');
           els.submitAuthBtn.textContent = 'Crear cuenta gratis y entrar →';
         } else {
-          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-600 shadow-sm transition-all';
-          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all';
+          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
           els.fieldNameWrap.classList.add('hidden');
           els.fieldLangsWrap.classList.add('hidden');
           els.submitAuthBtn.textContent = 'Iniciar sesión y entrar →';
@@ -324,15 +310,17 @@
             let cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
             supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey);
             els.dbBadge.textContent = '⚡ Nube Sincronizada';
-            els.dbBadge.className = 'text-[10px] font-bold text-emerald-600';
+            els.dbBadge.className = 'text-[11px] font-semibold text-emerald-600';
             els.sbUrlInput.value = cleanUrl;
             els.sbKeyInput.value = cfg.anonKey;
             return;
-          } catch (e) {}
+          } catch (e) {
+            console.error('Error inicializando Supabase:', e);
+          }
         }
         supabaseClient = null;
-        els.dbBadge.textContent = 'Modo Local';
-        els.dbBadge.className = 'text-[10px] font-semibold text-amber-600';
+        els.dbBadge.textContent = 'Modo Local (Demo)';
+        els.dbBadge.className = 'text-[11px] font-semibold text-amber-600';
       }
 
       function goToApp(profile) {
@@ -349,14 +337,14 @@
         setTimeout(() => {
           const isPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
           if (isPreview) {
-            showMessage('Sesión guardada (' + profile.email + '). Abre la vista previa de meettranslate.html para continuar.', false);
+            showMessage('Sesión guardada (' + profile.email + '). Abre meetranslate.html para usar el traductor.', false);
             return;
           }
           try {
             const targetUrl = new URL('meettranslate.html', window.location.href).toString();
             window.location.assign(targetUrl);
           } catch (err) {
-            showMessage('Sesión iniciada. Abre meettranslate.html para continuar.', false);
+            showMessage('Sesión iniciada. Navega a meettranslate.html para continuar.', false);
           }
         }, 400);
       }
@@ -438,7 +426,7 @@
             });
           }
         } catch (err) {
-          showMessage(err.message || 'No se pudo completar el acceso. Revisa tus datos.', true);
+          showMessage(err.message || 'No se pudo completar el acceso. Revisa tus datos o la conexión.', true);
         } finally {
           els.submitAuthBtn.disabled = false;
           setMode(authMode);
@@ -450,8 +438,8 @@
           id: 'guest-' + Math.floor(1000 + Math.random() * 9000),
           email: 'invitado@meetranslate.app',
           fullName: 'Invitado',
-          nativeLang: 'es',
-          partnerLang: 'en',
+          nativeLang: els.selectNativeLang.value || 'es',
+          partnerLang: els.selectPartnerLang.value || 'en',
           plan: 'free',
           minutesUsed: 0,
           isGuest: true
@@ -474,7 +462,7 @@
         localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
         initSupabase();
         els.supabaseModal.classList.add('hidden');
-        showMessage('¡Supabase conectado! Ya puedes crear tu cuenta.', false);
+        showMessage('¡Supabase conectado! Ya puedes crear tu cuenta o iniciar sesión.', false);
       });
 
       els.clearSbBtn.addEventListener('click', () => {
@@ -491,6 +479,12 @@
         setMode('login');
       } else {
         setMode('signup');
+      }
+
+      const preLang = params.get('lang');
+      if (preLang && ['es', 'en', 'fr', 'de', 'pt', 'it'].includes(preLang)) {
+        els.selectNativeLang.value = preLang;
+        els.selectPartnerLang.value = preLang === 'en' ? 'es' : 'en';
       }
 
       initSupabase();
