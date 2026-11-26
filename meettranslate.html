@@ -528,14 +528,27 @@
         if (cfg && cfg.url && cfg.anonKey && window.supabase) {
           try {
             const cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey);
+            const isRestrictedCanvas = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
+            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey, {
+              realtime: {
+                params: { eventsPerSecond: 2 }
+              }
+            });
             els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-            subscribeRoomRealtime();
+            if (!isRestrictedCanvas) {
+              subscribeRoomRealtime();
+            } else {
+              setupLocalBroadcastFallback();
+            }
             return;
           } catch (e) {}
         }
 
         els.cloudStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        setupLocalBroadcastFallback();
+      }
+
+      function setupLocalBroadcastFallback() {
         if ('BroadcastChannel' in window) {
           broadcastChannel = new BroadcastChannel('meettranslate_room_' + roomCode);
           broadcastChannel.onmessage = (ev) => {
@@ -543,6 +556,35 @@
               renderMessageCard(ev.data.payload, false);
             }
           };
+        }
+      }
+
+      function subscribeRoomRealtime() {
+        if (!supabaseClient) return;
+        try {
+          supabaseClient
+            .channel('room-' + roomCode)
+            .on('postgres_changes', {
+              event: 'INSERT',
+              schema: 'public',
+              table: 'room_messages',
+              filter: `room_code=eq.${roomCode}`
+            }, (payload) => {
+              const row = payload.new;
+              if (!row || row.sender_id === currentUser?.id) return;
+              renderMessageCard({
+                id: row.id,
+                role: 'partner',
+                sourceLang: row.source_lang,
+                targetLang: row.target_lang,
+                originalText: row.original_text,
+                translatedText: row.translated_text,
+                timestamp: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              }, true);
+            })
+            .subscribe();
+        } catch (err) {
+          setupLocalBroadcastFallback();
         }
       }
 
