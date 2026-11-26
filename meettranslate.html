@@ -268,6 +268,16 @@
           <input id="tts-enabled-checkbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
         </div>
 
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-3">
+          <div>
+            <span class="font-extrabold text-emerald-900 block">Permiso de Micrófono (PC / Mac)</span>
+            <span id="mic-permission-status" class="text-[11px] text-slate-600">Pulsa para comprobar acceso al micrófono</span>
+          </div>
+          <button id="check-mic-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0 transition-all">
+            🎙️ Autorizar
+          </button>
+        </div>
+
         <div>
           <label class="block font-bold text-slate-700 mb-1">Velocidad de voz</label>
           <select id="speech-rate-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
@@ -393,6 +403,8 @@
         audioModalBtn: document.getElementById('audio-modal-btn'),
         audioModal: document.getElementById('audio-modal'),
         closeAudioModal: document.getElementById('close-audio-modal'),
+        checkMicBtn: document.getElementById('check-mic-btn'),
+        micPermissionStatus: document.getElementById('mic-permission-status'),
         ttsEnabledCheckbox: document.getElementById('tts-enabled-checkbox'),
         speechRateSelect: document.getElementById('speech-rate-select'),
         profileModalBtn: document.getElementById('profile-modal-btn'),
@@ -789,15 +801,35 @@
         }
       }
 
-      function startListening(role, isAutoRestart) {
+      async function startListening(role, isAutoRestart) {
         unlockAudio();
         requestWakeLock();
 
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-          showToast('Usa el icono de micrófono de tu teclado abajo.');
+          showToast('⚠️ Este navegador (Firefox/Brave) no soporta voz web. Abre la web en Chrome o Edge.');
           els.manualTextInput.focus();
           return;
+        }
+
+        // Solicitar permiso explícito de hardware antes de iniciar SpeechRecognition
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(track => track.stop());
+            if (els.micPermissionStatus) els.micPermissionStatus.textContent = '✅ Micrófono autorizado y listo';
+          } catch (permErr) {
+            continuousMode = false;
+            updateContinuousUI();
+            stopListening();
+            const reason = permErr && permErr.name === 'NotFoundError'
+              ? '❌ No se detecta ningún micrófono conectado en el portátil.'
+              : '🔒 Permiso bloqueado en el navegador. Haz clic en el icono de ajustes junto a la URL y permite el Micrófono.';
+            if (els.micPermissionStatus) els.micPermissionStatus.textContent = reason;
+            showToast(reason);
+            els.manualTextInput.focus();
+            return;
+          }
         }
 
         if (recognition) {
@@ -845,7 +877,10 @@
             continuousMode = false;
             updateContinuousUI();
             stopListening();
-            showToast('⚠️ Micrófono bloqueado. Usa el micro de tu teclado abajo.');
+            const msg = event.error === 'service-not-allowed'
+              ? '⚠️ El servicio de voz está bloqueado en este navegador. Usa Google Chrome o Microsoft Edge.'
+              : '🔒 Micrófono bloqueado en la barra de direcciones. Actívalo junto a la URL y recarga.';
+            showToast(msg);
             els.manualTextInput.focus();
           } else if (event.error === 'no-speech' && continuousMode && role === 'partner') {
             // Silencio normal en escucha continua
@@ -1008,6 +1043,23 @@
 
       els.audioModalBtn.addEventListener('click', () => els.audioModal.classList.remove('hidden'));
       els.closeAudioModal.addEventListener('click', () => els.audioModal.classList.add('hidden'));
+      if (els.checkMicBtn) {
+        els.checkMicBtn.addEventListener('click', async () => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            els.micPermissionStatus.textContent = '❌ Navegador sin acceso a micrófono.';
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(t => t.stop());
+            els.micPermissionStatus.textContent = '✅ Micrófono autorizado correctamente';
+            showToast('✅ Micrófono desbloqueado y listo');
+          } catch (err) {
+            els.micPermissionStatus.textContent = '🔒 Bloqueado: habilítalo en el icono junto a la URL';
+            showToast('🔒 Habilita el micrófono en la barra de direcciones del navegador');
+          }
+        });
+      }
       els.ttsEnabledCheckbox.addEventListener('change', (e) => {
         ttsEnabled = e.target.checked;
       });
