@@ -3,127 +3,196 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MeetTranslate</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#14161f;--mu:#6b7080;--ac:#4f46e5;--gr:#059669;--bd:#e3e5ee}
+:root{--bg:#f6f7fb;--card:#fff;--tx:#14161f;--mu:#6b7080;--ac:#5b4cf0;--gr:#059669;--bd:#e3e5ee}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#181b25;--tx:#eef0f6;--mu:#9aa0b4;--bd:#2a2e3d}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
-header{padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--bd);background:var(--card)}
-button,select,input{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px}
+header{padding:8px 10px;border-bottom:1px solid var(--bd);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.r1,.r2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.r1{justify-content:space-between}
+.r2 select{flex:1;min-width:0}
+button,select,input{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px}
 button{cursor:pointer;font-weight:600}
-button.on{background:var(--gr);color:#fff;border-color:var(--gr)}
-#bm.on{background:var(--ac);border-color:var(--ac)}
+.big{flex:1}
+button.on{background:var(--gr);color:#fff;border-color:var(--gr)}#bm.on{background:var(--ac);border-color:var(--ac)}
+.chip{font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
 #feed{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .m{max-width:92%;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd)}
 .m.p{border-left:6px solid var(--gr)}.m.me{align-self:flex-end;border-right:6px solid var(--ac)}
-.m b{display:block;font-size:1.3rem;line-height:1.35;font-weight:600}.m small{color:var(--mu)}
+.m b{display:block;font-size:1.25rem;line-height:1.35;font-weight:600}.m small{color:var(--mu)}
 #live{padding:10px 14px;color:var(--mu);font-style:italic;min-height:2.6em;border-top:1px solid var(--bd);background:var(--card)}
 #st{color:var(--mu);font-size:.85rem}
+#tt{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:#1e2130;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center;z-index:30}
+#tt.on{opacity:1;transform:translate(-50%,0)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#dr{position:fixed;top:0;bottom:0;left:0;width:min(86vw,320px);background:var(--card);border-right:1px solid var(--bd);z-index:25;transform:translateX(-100%);transition:.28s;padding:18px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+body.o #dr{transform:none}body.o #ov{opacity:1;pointer-events:auto}
+.uc{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+#av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#5b4cf0,#22c1a6);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.bar{height:9px;border-radius:9px;background:var(--bg);border:1px solid var(--bd);overflow:hidden}
+#mbar{height:100%;width:0;background:linear-gradient(90deg,#22c1a6,#5b4cf0);transition:width .5s}
+#dr button{text-align:left;width:100%}#dr hr{border:0;border-top:1px solid var(--bd);width:100%;margin:6px 0}
 dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:92%;max-width:420px}
-dialog label{display:block;margin:10px 0}dialog input[type=text],dialog input:not([type]){width:100%}
+dialog label{display:block;margin:10px 0}
 </style></head><body>
 <header id="hd">
-  <button id="bp">🌍 Audio reunión (EN)</button>
-  <button id="bm">🎤 Mi voz (ES)</button>
-  <button id="br">📱 Sala</button>
-  <button id="bc">⚙️</button>
-  <span id="st"></span>
+  <div class="r1"><button id="mn" aria-label="Menú">☰</button><b>🎙️ MeetTranslate</b><span id="mb" class="chip"></span></div>
+  <div class="r2"><select id="ml" aria-label="Yo hablo"></select><button id="sw" title="Intercambiar">⇄</button><select id="pl" aria-label="Idioma de la reunión"></select></div>
+  <div class="r2"><button id="bp" class="big">🌍 Audio reunión</button><button id="bm" class="big">🎤 Mi voz</button><span id="st"></span></div>
 </header>
-<div id="feed"></div>
-<div id="live"></div>
+<div id="feed"></div><div id="live"></div><div id="tt"></div><div id="ov"></div>
+
+<aside id="dr">
+  <div class="uc"><div id="av"></div><div style="min-width:0"><b id="un"></b><div id="ue" class="chip" style="border:0;padding:0;word-break:break-all"></div><span id="up" class="chip"></span></div></div>
+  <div><small id="mtx"></small><div class="bar"><div id="mbar"></div></div></div>
+  <hr>
+  <button id="d-room">📱 Sala para el móvil</button>
+  <button id="d-copy">📄 Copiar acta</button>
+  <button id="d-dl">⬇️ Descargar acta</button>
+  <button id="d-clr">🗑️ Limpiar conversación</button>
+  <button id="d-cfg">⚙️ Ajustes de voz</button>
+  <button id="d-pro">⭐ Plan Pro</button>
+  <hr>
+  <button id="d-home">🏠 Inicio</button>
+  <button id="d-out">🚪 Cerrar sesión</button>
+</aside>
 
 <dialog id="cfg"><h3>Ajustes</h3>
-  <label><input type="checkbox" id="tout" checked> Leer en voz alta mi traducción al inglés (la oye la reunión si usas altavoces)</label>
-  <label><input type="checkbox" id="tin"> Leer en voz alta lo que dicen en español</label>
+  <label><input type="checkbox" id="tout" checked> Leer en voz alta mi traducción (la oye la reunión si usas altavoces)</label>
+  <label><input type="checkbox" id="tin"> Leer en voz alta lo que dicen en la reunión</label>
   <label><input type="checkbox" id="cp" checked> Copiar mi traducción al portapapeles</label>
   <button id="ok">Guardar</button></dialog>
-
 <dialog id="room"><h3>Sala para el móvil</h3>
-  <p id="rs">Crea una sala y abre el enlace en el móvil: verá y oirá la conversación.</p>
+  <p id="rs">Crea una sala y abre el enlace en el móvil: verá y oirá la conversación en el idioma que elija.</p>
   <button id="mk">Crear sala</button> <button id="cl">Cerrar</button></dialog>
+<dialog id="pro"><h3>⭐ Plan y minutos</h3><p id="pm"></p>
+  <p>MeetTranslate Pro (9,99 €/mes) está en preparación: minutos ilimitados, voces naturales, resúmenes con IA e historial en la nube.</p>
+  <button id="pc">Entendido</button></dialog>
 
 <script>
-const $=id=>document.getElementById(id);
-const feed=$('feed'),LS=localStorage;
-let vl=null,conn=null,peer=null,speaking=0,q=Promise.resolve();
-const live=t=>$('live').textContent=t||'';
-const st=t=>$('st').textContent=t||'';
+const $=id=>document.getElementById(id),LS=localStorage,PK='meettranslate_user_profile_v1';
+const WORKER='https://meettranslate-token.cruzbiker.workers.dev';
+const SB_URL='https://xcnlutyagqekwjbsgkpu.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
+const L={es:['🇪🇸','Español','es-ES'],en:['🇺🇸','English','en-US'],fr:['🇫🇷','Français','fr-FR'],de:['🇩🇪','Deutsch','de-DE'],pt:['🇧🇷','Português','pt-BR'],it:['🇮🇹','Italiano','it-IT']};
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let U=null,vl=null,conn=null,peer=null,speaking=0,q=Promise.resolve(),hist=[],ML='es',PL='en',lastSync=0;
+const feed=$('feed'),live=t=>$('live').textContent=t||'',st=t=>{const e=$('st');if(e)e.textContent=t||''};
+const opts=()=>Object.entries(L).map(([k,v])=>`<option value="${k}">${v[0]} ${v[1]}</option>`).join('');
+function toast(t){const e=$('tt');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3500)}
 
-/* ---------- Ajustes ---------- */
-['tout','tin','cp'].forEach(k=>{if(LS[k]!==undefined)$(k).checked=LS[k]==='1'});
-$('bc').onclick=()=>$('cfg').showModal();
-$('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');$('cfg').close()};
-
-/* ---------- Traducción (Google sin clave → MyMemory de respaldo) ---------- */
+/* ---------- Traducción ---------- */
 async function tr(t,s,d){
   try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+s+'&tl='+d+'&q='+encodeURIComponent(t));
     const j=await r.json();return j[0].map(x=>x[0]).join('')}catch(e){}
   try{const r=await fetch('https://api.mymemory.translated.net/get?langpair='+s+'|'+d+'&q='+encodeURIComponent(t));
     return (await r.json()).responseData.translatedText}catch(e){return '⚠️ '+t}
 }
+const pick=async(m,l)=>l===m.s?m.o:l===m.d?m.t:await tr(m.o,m.s,l);
 
-/* ---------- Voz sintética (pausa mi micro para evitar eco) ---------- */
+/* ---------- Voz sintética ---------- */
 function speak(t,l){
   if(!t||!window.speechSynthesis)return;
-  const u=new SpeechSynthesisUtterance(t);u.lang=l;
+  const u=new SpeechSynthesisUtterance(t);u.lang=L[l][2];
   u.onstart=()=>{speaking++;try{R.me.rec&&R.me.rec.abort()}catch(e){}};
   const end=()=>{speaking=Math.max(0,speaking-1);if(!speaking&&R.me.on)startMe()};
   u.onend=end;u.onerror=end;speechSynthesis.speak(u);
 }
 
-/* ---------- Pintar mensajes ---------- */
-function add(m){
-  const big=vl?m[vl]:(m.r==='p'?m.es:m.en),sm=vl?m[vl==='es'?'en':'es']:(m.r==='p'?m.en:m.es);
+/* ---------- Mensajes ---------- */
+async function add(m){
+  let big=m.t,sm=m.o;
+  if(vl){big=await pick(m,vl);sm=vl===m.s?m.t:m.o}
   const d=document.createElement('div');d.className='m '+m.r;
   const b=document.createElement('b'),s=document.createElement('small');
   b.textContent=big;s.textContent=sm;d.append(b,s);
   d.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(big);
-  feed.append(d);feed.scrollTop=feed.scrollHeight;
-  return big;
+  feed.append(d);feed.scrollTop=feed.scrollHeight;return big;
 }
 function enqueue(r,t){q=q.then(()=>handle(r,t)).catch(()=>{})}
 async function handle(r,text){
   text=text.trim();if(!text)return;
-  const o=await tr(text,r==='p'?'en':'es',r==='p'?'es':'en');
-  const m={r,es:r==='p'?o:text,en:r==='p'?text:o};
-  add(m);if(conn&&conn.open)conn.send(m);
-  if(r==='me'){
-    if($('tout').checked)speak(m.en,'en-US');
-    if($('cp').checked&&navigator.clipboard)navigator.clipboard.writeText(m.en).catch(()=>{});
-  }else if($('tin').checked)speak(m.es,'es-ES');
+  const s=r==='p'?PL:ML,d=r==='p'?ML:PL;
+  const t=s===d?text:await tr(text,s,d);
+  const m={r,s,d,o:text,t,ts:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+  hist.push(m);add(m);if(conn&&conn.open)conn.send(m);
+  if(r==='me'){if($('tout').checked)speak(t,d);if($('cp').checked&&navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}
+  else if($('tin').checked)speak(t,d);
 }
 
-/* ---------- Mi voz en español (Web Speech, Chrome/Edge) ---------- */
+/* ---------- Cuenta y minutos ---------- */
+const LIM=()=>U.plan==='pro'?1e9:U.isGuest?10:60;
+function showPro(msg){$('pm').textContent=msg||'Consulta tu plan y tus minutos disponibles.';$('pro').showModal()}
+function canUse(){if(U.minutesUsed>=LIM()){showPro('Has agotado tus minutos de este mes.');return false}return true}
+function ui(){
+  const u=U.minutesUsed,l=LIM(),inf=l>1e8;
+  $('mb').textContent=inf?'∞ min':Math.floor(u)+'/'+l+' min';
+  $('mbar').style.width=(inf?0:Math.min(100,u/l*100))+'%';
+  $('mtx').textContent=u.toFixed(1)+' / '+(inf?'∞':l)+' min usados';
+  $('un').textContent=U.fullName||'Usuario';$('ue').textContent=U.email||'Modo invitado';
+  $('up').textContent=U.isGuest?'Demo (10 min)':U.plan==='pro'?'Plan Pro':'Plan gratuito';
+  $('av').textContent=(U.fullName||'?')[0].toUpperCase();
+}
+function save(force){
+  try{if(U.isGuest)LS.gm=U.minutesUsed;else LS[PK]=JSON.stringify(U)}catch(e){}
+  if(sb&&!U.isGuest&&(force||Date.now()-lastSync>30000)){lastSync=Date.now();
+    sb.from('profiles').update({minutes_used:+U.minutesUsed.toFixed(3),updated_at:new Date().toISOString()}).eq('id',U.id).then(()=>{},()=>{})}
+}
+function loadUser(){
+  const guest=new URLSearchParams(location.search).get('guest')==='1';
+  try{U=JSON.parse(LS[PK]||'null')}catch(e){}
+  if(!U){
+    if(!guest){location.href='login.html';return false}
+    U={id:'guest',email:'',fullName:'Invitado',plan:'demo',minutesUsed:+LS.gm||0,isGuest:true};
+  }
+  if(sb&&!U.isGuest){
+    sb.auth.getSession().then(({data})=>{
+      if(!data.session){delete LS[PK];location.href='login.html';return}
+      sb.from('profiles').select('minutes_used,plan').eq('id',U.id).maybeSingle().then(({data:p})=>{
+        if(p){U.minutesUsed=Math.max(U.minutesUsed,Number(p.minutes_used||0));U.plan=p.plan||U.plan;ui()}});
+    }).catch(()=>{});
+  }
+  return true;
+}
+setInterval(()=>{
+  if(!U||!(stream||R.me.on))return;
+  U.minutesUsed+=1/60;ui();save();
+  if(U.minutesUsed>=LIM()){stopAll();showPro('Has agotado tus minutos de este mes.')}
+},1000);
+function stopAll(){R.me.on=false;try{R.me.rec&&R.me.rec.abort()}catch(e){}stopP();live('');save(true);sync()}
+
+/* ---------- Mi voz ---------- */
 const R={me:{on:false,rec:null}};
 function startMe(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert('Usa Chrome o Edge en el ordenador.');R.me.on=false;sync();return}
+  if(!SR){toast('Usa Chrome o Edge en el ordenador.');R.me.on=false;sync();return}
   if(speaking)return;
-  const rec=new SR();R.me.rec=rec;rec.lang='es-ES';rec.continuous=true;rec.interimResults=true;
+  const rec=new SR();R.me.rec=rec;rec.lang=L[ML][2];rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{let i='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;
     if(e.results[k].isFinal)enqueue('me',t);else i+=t}live(i?'🎤 '+i:'')};
   rec.onend=()=>{if(R.me.on&&!speaking)setTimeout(startMe,200)};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){R.me.on=false;sync();alert('Micrófono bloqueado: permítelo en el candado de la barra de direcciones.')}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){R.me.on=false;sync();toast('Micrófono bloqueado: permítelo en el candado de la barra de direcciones.')}};
   try{rec.start()}catch(e){}
 }
-$('bm').onclick=()=>{R.me.on=!R.me.on;if(R.me.on)startMe();else{try{R.me.rec.abort()}catch(e){};live('')}sync()};
 
-/* ---------- Audio de la reunión (pestaña compartida → Deepgram) ---------- */
+/* ---------- Audio de la reunión ---------- */
 let ws=null,mr=null,stream=null,buf='';
 async function startP(){
+  if(!canUse())return;
   let tok;
-  try{const r=await fetch('https://meettranslate-token.cruzbiker.workers.dev');tok=(await r.json()).access_token}catch(e){}
-  if(!tok){alert('No se pudo obtener el permiso de Deepgram. Abre la app desde https://cruzbiker.github.io/meetranslate/ y revisa el Worker.');return}
+  try{const r=await fetch(WORKER);tok=(await r.json()).access_token}catch(e){}
+  if(!tok){toast('No se pudo obtener el permiso de Deepgram. Abre la app desde tu web y revisa el Worker.');return}
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}catch(e){return}
   const at=stream.getAudioTracks();
-  if(!at.length){stream.getTracks().forEach(t=>t.stop());alert('No se compartió audio. Elige la pestaña de la reunión (Meet/Teams/Zoom web) y marca «Compartir audio de la pestaña».');return}
+  if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;toast('No se compartió audio: elige la pestaña de la reunión y marca «Compartir audio de la pestaña».');return}
   stream.getVideoTracks().forEach(t=>t.stop());
   at[0].onended=stopP;
-  ws=new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&language=en&interim_results=true&endpointing=600&smart_format=true',['bearer',tok]);
+  ws=new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&language='+PL+'&interim_results=true&endpointing=600&smart_format=true',['bearer',tok]);
   ws.onopen=()=>{
     mr=new MediaRecorder(new MediaStream(at),{mimeType:'audio/webm;codecs=opus'});
     mr.ondataavailable=e=>{if(e.data.size&&ws&&ws.readyState===1)ws.send(e.data)};
-    mr.start(250);st('escuchando la reunión')};
+    mr.start(250);st('escuchando')};
   ws.onmessage=ev=>{
     let d;try{d=JSON.parse(ev.data)}catch(e){return}
     const t=d.channel&&d.channel.alternatives&&d.channel.alternatives[0]&&d.channel.alternatives[0].transcript;
@@ -132,7 +201,7 @@ async function startP(){
     live('🌍 '+(buf+' '+(d.is_final?'':t)).trim());
     if((d.speech_final||buf.length>220)&&buf.trim()){enqueue('p',buf);buf='';live('')}
   };
-  ws.onerror=()=>{alert('Error de conexión con Deepgram. Revisa el Worker y la clave secreta en Cloudflare.');stopP()};
+  ws.onerror=()=>{toast('Error de conexión con Deepgram.');stopP()};
   ws.onclose=()=>{if(stream)stopP()};
   sync();
 }
@@ -142,36 +211,64 @@ function stopP(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   ws=mr=stream=null;buf='';live('');st('');sync();
 }
-$('bp').onclick=()=>stream?stopP():startP();
-function sync(){$('bp').classList.toggle('on',!!stream);$('bm').classList.toggle('on',R.me.on)}
+function sync(){const a=$('bp'),b=$('bm');if(a)a.classList.toggle('on',!!stream);if(b)b.classList.toggle('on',R.me.on)}
 
-/* ---------- Sala para el móvil (WebRTC con PeerJS) ---------- */
-$('br').onclick=()=>$('room').showModal();
-$('cl').onclick=()=>$('room').close();
-$('mk').onclick=()=>{
+/* ---------- Acta ---------- */
+const acta=()=>hist.map(m=>`[${m.ts}] ${L[m.s][0]} ${m.o}\n      ${L[m.d][0]} ${m.t}`).join('\n\n');
+
+/* ---------- Sala (WebRTC) ---------- */
+function mkRoom(){
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
   peer=new Peer('mt-'+c);
   peer.on('open',()=>{$('rs').textContent='Abre en el móvil: '+location.origin+location.pathname+'#'+c});
   peer.on('connection',x=>{conn=x;x.on('open',()=>{st('📱 móvil conectado');$('room').close()});x.on('close',()=>{conn=null;st('')})});
   peer.on('error',()=>{$('rs').textContent='No se pudo crear la sala. Inténtalo de nuevo.'});
-};
+}
 
-/* ---------- Modo móvil (abre el enlace con #CÓDIGO) ---------- */
-const code=location.hash.slice(1);
-if(code){
-  vl='en';
-  $('hd').innerHTML='<button id="go">🔊 Entrar</button><select id="vs"><option value="en">Leer en English</option><option value="es">Leer en Español</option></select><span id="st"></span>';
-  $('vs').onchange=e=>vl=e.target.value;
+/* ---------- Modo móvil (enlace con #CÓDIGO) ---------- */
+function viewer(code){
+  vl=LS.vl||'es';
+  $('hd').innerHTML='<div class="r2"><button id="go">🔊 Entrar</button><select id="vs">'+opts()+'</select><span id="st"></span></div>';
+  $('vs').value=vl;$('vs').onchange=e=>{vl=LS.vl=e.target.value};
+  ['dr','ov'].forEach(i=>$(i).remove());
   $('go').onclick=()=>{
-    speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-    $('go').remove();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(''));$('go').remove();
     peer=new Peer();
     peer.on('open',()=>{conn=peer.connect('mt-'+code);
       conn.on('open',()=>st('conectado'));
-      conn.on('data',m=>{const t=add(m);
-        if((m.r==='me'&&vl==='en')||(m.r==='p'&&vl==='es'))speak(t,vl==='en'?'en-US':'es-ES')})});
+      conn.on('data',async m=>{const b=await add(m);if(vl!==m.s)speak(b,vl)})});
     peer.on('error',()=>st('no se pudo conectar'));
   };
-  document.querySelectorAll('#bp,#bm,#br,#bc').forEach(x=>x.remove());
 }
+
+/* ---------- App principal ---------- */
+function init(){
+  if(!loadUser())return;
+  ML=LS.ml||U.nativeLang||'es';PL=LS.pl||U.partnerLang||'en';
+  if(!L[ML])ML='es';if(!L[PL])PL='en';if(ML===PL)PL=ML==='en'?'es':'en';
+  $('ml').innerHTML=$('pl').innerHTML=opts();$('ml').value=ML;$('pl').value=PL;
+  ['tout','tin','cp'].forEach(k=>{if(LS[k]!==undefined)$(k).checked=LS[k]==='1'});
+  $('ml').onchange=e=>{ML=LS.ml=e.target.value;if(ML===PL){PL=LS.pl=$('pl').value=ML==='en'?'es':'en'}};
+  $('pl').onchange=e=>{PL=LS.pl=e.target.value;if(stream){stopP();toast('Idioma cambiado: vuelve a pulsar 🌍')}};
+  $('sw').onclick=()=>{[ML,PL]=[PL,ML];LS.ml=ML;LS.pl=PL;$('ml').value=ML;$('pl').value=PL;if(stream)stopP()};
+  $('bp').onclick=()=>stream?stopP():startP();
+  $('bm').onclick=()=>{if(R.me.on){R.me.on=false;try{R.me.rec.abort()}catch(e){};live('')}else{if(!canUse())return;R.me.on=true;startMe()}sync()};
+  const close=()=>document.body.classList.remove('o');
+  $('mn').onclick=()=>document.body.classList.toggle('o');$('ov').onclick=close;
+  const go=(id,f)=>$(id).onclick=()=>{close();f()};
+  go('d-room',()=>$('room').showModal());
+  go('d-copy',()=>{if(!hist.length)return toast('Aún no hay conversación.');navigator.clipboard.writeText(acta()).then(()=>toast('Acta copiada'))});
+  go('d-dl',()=>{if(!hist.length)return toast('Aún no hay conversación.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([acta()],{type:'text/plain'}));a.download='acta-'+new Date().toISOString().slice(0,10)+'.txt';a.click()});
+  go('d-clr',()=>{feed.innerHTML='';hist=[]});
+  go('d-cfg',()=>$('cfg').showModal());
+  go('d-pro',()=>showPro());
+  go('d-home',()=>location.href='index.html');
+  go('d-out',()=>{stopAll();save(true);delete LS[PK];if(sb)sb.auth.signOut().catch(()=>{});location.href='login.html'});
+  $('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');$('cfg').close()};
+  $('mk').onclick=mkRoom;$('cl').onclick=()=>$('room').close();$('pc').onclick=()=>$('pro').close();
+  addEventListener('beforeunload',()=>save(true));
+  ui();
+}
+const code=location.hash.slice(1);
+if(code)viewer(code);else init();
 </script></body></html>

@@ -1,789 +1,120 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
-  <title>MeetTranslate Pro · Access & Sign Up</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FAFAFC;
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar · MeetTranslate</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#fafbff;--card:#fff;--tx:#12142a;--mu:#5d6280;--bd:#e6e8f4;--a:#5b4cf0;--b:#22c1a6;--glow:rgba(91,76,240,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d1a;--card:#14172b;--tx:#f0f2ff;--mu:#9a9fc2;--bd:#262a47;--glow:rgba(91,76,240,.4)}}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:grid;place-items:center;padding:20px;overflow:hidden}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);animation:float 14s ease-in-out infinite}
+.b1{width:420px;height:420px;background:var(--a);top:-120px;left:-100px;opacity:.3}
+.b2{width:380px;height:380px;background:var(--b);bottom:-120px;right:-100px;opacity:.25;animation-delay:-6s}
+@keyframes float{50%{transform:translate(40px,50px) scale(1.12)}}
+.box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:32px 28px;box-shadow:0 30px 80px var(--glow);animation:in .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;justify-content:center;margin-bottom:6px;color:inherit;text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font-style:normal}
+.hint{text-align:center;color:var(--mu);margin-bottom:22px;font-size:.95rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-bottom:20px;position:relative}
+.tabs button{background:none;border:0;padding:10px;font:inherit;font-weight:700;color:var(--mu);cursor:pointer;position:relative;z-index:1;transition:.25s}
+.tabs button.on{color:var(--tx)}
+.tabs .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--card);border-radius:10px;box-shadow:0 2px 10px var(--glow);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.tabs.reg .ind{transform:translateX(100%)}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;transition:.2s}
+input:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px var(--glow)}
+#nameF{overflow:hidden;max-height:0;opacity:0;transition:.35s}
+.reg #nameF,#nameF.show{max-height:100px;opacity:1}
+.go{width:100%;margin-top:22px;padding:14px;border:0;border-radius:13px;font:inherit;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(120deg,var(--a),#7b5cff);box-shadow:0 8px 24px var(--glow);transition:.2s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.6;cursor:wait;transform:none}
+.msg{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:.9rem;display:none}
+.msg.err{display:block;background:rgba(244,63,94,.12);color:#e11d48;animation:shake .4s}
+.msg.ok{display:block;background:rgba(34,193,166,.15);color:#0f9b84}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.links{display:flex;justify-content:space-between;margin-top:18px;font-size:.88rem}
+.links a,.links button{color:var(--a);background:none;border:0;font:inherit;cursor:pointer;text-decoration:none;font-weight:600}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<main class="box">
+  <a class="logo" href="index.html"><i>🎙️</i>MeetTranslate</a>
+  <p class="hint" id="hint">Bienvenido de nuevo</p>
+  <div class="tabs" id="tabs"><span class="ind"></span>
+    <button id="tIn" class="on" type="button">Entrar</button>
+    <button id="tReg" type="button">Crear cuenta</button></div>
+  <form id="f" novalidate>
+    <div id="nameF"><label for="name">Nombre</label><input id="name" autocomplete="name" placeholder="Tu nombre"></div>
+    <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" placeholder="tu@correo.com">
+    <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+    <button class="go" id="go" type="submit">Entrar</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <div class="links"><button id="forgot" type="button">¿Olvidaste tu contraseña?</button><a href="meettranslate.html?guest=1">Probar sin cuenta →</a></div>
+</main>
+<script>
+const SB_URL='https://xcnlutyagqekwjbsgkpu.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
+const PROFILE_KEY='meettranslate_user_profile_v1',APP='meettranslate.html';
+const $=id=>document.getElementById(id);
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let reg=false;
+
+function mode(r){
+  reg=r;$('tabs').classList.toggle('reg',r);$('nameF').classList.toggle('show',r);
+  $('tIn').classList.toggle('on',!r);$('tReg').classList.toggle('on',r);
+  $('go').textContent=r?'Crear cuenta':'Entrar';
+  $('hint').textContent=r?'Crea tu cuenta gratis':'Bienvenido de nuevo';
+  $('pass').autocomplete=r?'new-password':'current-password';msg('');
+}
+function msg(t,ok){const m=$('msg');m.className='msg'+(t?(ok?' ok':' err'):'');m.textContent=t||''}
+function human(e){
+  const s=(e&&e.message||'').toLowerCase();
+  if(s.includes('invalid login'))return 'Correo o contraseña incorrectos.';
+  if(s.includes('already')||s.includes('registered'))return 'Ese correo ya tiene cuenta. Prueba a entrar.';
+  if(s.includes('password'))return 'La contraseña debe tener al menos 6 caracteres.';
+  if(s.includes('email not confirmed'))return 'Confirma tu correo antes de entrar (revisa tu bandeja).';
+  if(s.includes('rate')||s.includes('too many'))return 'Demasiados intentos. Espera un minuto.';
+  return 'No se pudo completar la acción. Inténtalo de nuevo.';
+}
+async function finish(user){
+  let p={};
+  try{const r=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();p=r.data||{}}catch(e){}
+  const meta=user.user_metadata||{};
+  const prof={id:user.id,email:user.email,fullName:p.full_name||meta.full_name||user.email.split('@')[0],
+    nativeLang:p.native_lang||'es',partnerLang:p.partner_lang||'en',plan:p.plan||'free',
+    minutesUsed:Number(p.minutes_used||0),isGuest:false};
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(prof))}catch(e){}
+  location.href=APP;
+}
+$('tIn').onclick=()=>mode(false);$('tReg').onclick=()=>mode(true);
+if(new URLSearchParams(location.search).get('mode')==='signup')mode(true);
+
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();msg('');
+  if(!sb){msg('No se pudo cargar el servicio de cuentas. Recarga la página.');return}
+  const email=$('email').value.trim(),pass=$('pass').value,name=$('name').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg('Escribe un correo válido.');return}
+  if(pass.length<6){msg('La contraseña debe tener al menos 6 caracteres.');return}
+  const b=$('go');b.disabled=true;const old=b.textContent;b.textContent='Un momento…';
+  try{
+    if(reg){
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+      if(error)throw error;
+      if(data.session)await finish(data.user);
+      else msg('¡Cuenta creada! Revisa tu correo para confirmarla y luego entra.',true);
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+      await finish(data.user);
     }
-    h1, h2 {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-  </style>
-</head>
-<body class="text-slate-900 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
-
-  <!-- BARRA SUPERIOR -->
-  <header class="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <a id="brand-home-link" href="index.html" class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-          </svg>
-        </div>
-        <div class="truncate">
-          <span class="text-base font-extrabold tracking-tight block leading-none text-slate-900">MeetTranslate <span class="text-indigo-600">Pro</span></span>
-          <span id="db-connection-badge" class="text-[11px] font-semibold text-emerald-600">⚡ Cloud Synced</span>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <select id="ui-lang-selector" aria-label="Interface language" class="px-2 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-base cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="es">🇪🇸</option>
-          <option value="en">🇺🇸</option>
-          <option value="fr">🇫🇷</option>
-          <option value="de">🇩🇪</option>
-          <option value="pt">🇧🇷</option>
-          <option value="it">🇮🇹</option>
-        </select>
-
-        <a id="back-home-link" href="index.html" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
-          &larr; Volver
-        </a>
-        <button id="open-supabase-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all">
-          ⚡ Supabase
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- CONTENIDO PRINCIPAL DE ACCESO (MÓVIL: FORMULARIO ARRIBA | ESCRITORIO: 2 COLUMNAS) -->
-  <main class="flex-1 flex items-center justify-center px-4 py-5 sm:py-10">
-    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
-
-      <!-- TARJETA INFORMATIVA: order-2 en móvil (abajo), lg:order-1 en escritorio (izquierda) -->
-      <div class="order-2 lg:order-1 bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 space-y-5">
-        <span id="promo-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
-          🌍 Tu asistente personal de idiomas
-        </span>
-        <h2 id="promo-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-          Habla con confianza en cualquier reunión internacional
-        </h2>
-
-        <!-- Ilustración explicativa SVG -->
-        <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-100 p-4">
-          <svg viewBox="0 0 360 150" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="16" y="14" width="225" height="52" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
-            <circle cx="42" cy="40" r="14" fill="#D1FAE5"/>
-            <text id="svg-bubble1-title" x="66" y="36" fill="#065F46" font-size="11" font-weight="700" font-family="sans-serif">Ellos hablan en Inglés</text>
-            <text id="svg-bubble1-sub" x="66" y="52" fill="#475569" font-size="10" font-family="sans-serif">Tú lo lees y oyes en Español</text>
-
-            <rect x="118" y="84" width="225" height="52" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
-            <circle cx="144" cy="110" r="14" fill="#E0E7FF"/>
-            <text id="svg-bubble2-title" x="168" y="106" fill="#3730A3" font-size="11" font-weight="700" font-family="sans-serif">Tú respondes en Español</text>
-            <text id="svg-bubble2-sub" x="168" y="122" fill="#475569" font-size="10" font-family="sans-serif">Ellos reciben texto y voz en Inglés</text>
-          </svg>
-        </div>
-
-        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-          <li class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-            <span id="promo-feat-1"><strong>60 minutos gratis</strong> renovables cada mes.</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-            <span id="promo-feat-2">Sincronización en tiempo real entre móvil y PC.</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-            <span id="promo-feat-3">Sin tarjeta de crédito ni compromisos.</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- FORMULARIO "ACCEDE A TU CUENTA": order-1 en móvil (primero arriba), lg:order-2 en escritorio (derecha) -->
-      <div class="order-1 lg:order-2 bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 space-y-5">
-        <div class="text-center space-y-1">
-          <h1 id="form-heading" class="text-2xl font-extrabold tracking-tight text-slate-900">Accede a tu cuenta</h1>
-          <p id="form-subheading" class="text-xs sm:text-sm text-slate-500">Elige crear una cuenta nueva o entra con tu correo.</p>
-        </div>
-
-        <!-- SELECTOR PESTAÑAS -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
-          <button id="tab-signup" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all">
-            Crear cuenta gratis
-          </button>
-          <button id="tab-login" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
-            Iniciar sesión
-          </button>
-        </div>
-
-        <!-- CAJA DE FEEDBACK / ERRORES -->
-        <div id="auth-message" class="hidden p-3.5 rounded-2xl text-xs font-medium leading-relaxed"></div>
-
-        <!-- FORMULARIO -->
-        <form id="auth-form" class="space-y-4">
-          <div id="field-name-wrap">
-            <label id="label-name" for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">Tu nombre</label>
-            <input id="input-name" type="text" placeholder="Ej. Carlos García" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-          </div>
-
-          <div>
-            <label id="label-email" for="input-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo electrónico</label>
-            <input id="input-email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-          </div>
-
-          <div>
-            <label id="label-password" for="input-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña (mínimo 6 caracteres)</label>
-            <input id="input-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
-          </div>
-
-          <div id="field-langs-wrap" class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label id="label-native-lang" for="select-native-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Tu idioma nativo</label>
-              <select id="select-native-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="es" selected>🇪🇸 Español</option>
-                <option value="en">🇺🇸 English</option>
-                <option value="fr">🇫🇷 Français</option>
-                <option value="de">🇩🇪 Deutsch</option>
-                <option value="pt">🇧🇷 Português</option>
-                <option value="it">🇮🇹 Italiano</option>
-              </select>
-            </div>
-            <div>
-              <label id="label-partner-lang" for="select-partner-lang" class="block text-[11px] font-bold text-slate-600 mb-1">Idioma reunión</label>
-              <select id="select-partner-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="en" selected>🇺🇸 English</option>
-                <option value="es">🇪🇸 Español</option>
-                <option value="fr">🇫🇷 Français</option>
-                <option value="de">🇩🇪 Deutsch</option>
-                <option value="pt">🇧🇷 Português</option>
-                <option value="it">🇮🇹 Italiano</option>
-              </select>
-            </div>
-          </div>
-
-          <button id="submit-auth-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
-            Crear cuenta gratis y entrar &rarr;
-          </button>
-        </form>
-
-        <div class="relative flex items-center justify-center">
-          <div class="border-t border-slate-200 w-full"></div>
-          <span id="divider-or" class="bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase">o también</span>
-          <div class="border-t border-slate-200 w-full"></div>
-        </div>
-
-        <!-- ACCESO INVITADO -->
-        <button id="guest-entry-btn" type="button" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold transition-all active:scale-95">
-          Entrar como Invitado (sin registro)
-        </button>
-      </div>
-
-    </div>
-  </main>
-
-  <footer id="footer-note" class="py-5 text-center text-xs text-slate-400">
-    MeetTranslate Pro · Tus credenciales están protegidas.
-  </footer>
-
-  <!-- MODAL DE CONFIGURACIÓN DE SUPABASE -->
-  <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-slate-900">⚡ Supabase Database</h2>
-        <button id="close-supabase-btn" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 text-xs font-bold">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Project URL</label>
-          <input id="sb-url-input" type="url" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Anon Public Key</label>
-          <input id="sb-key-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
-        </div>
-      </div>
-      <div class="flex flex-wrap gap-2 pt-1">
-        <button id="save-sb-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all">💾 Save</button>
-        <button id="clear-sb-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Disconnect</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const DEFAULT_SUPABASE_URL = 'https://xcnlutyagqekwjbsgkpu.supabase.co';
-      const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
-
-      const SUPABASE_CONFIG_KEY = 'meettranslate_supabase_config_v1';
-      const LOCAL_USER_STORAGE_KEY = 'meettranslate_user_profile_v1';
-      const LANG_PREFS_KEY = 'meettranslate_lang_prefs_v1';
-      const UI_LANG_KEY = 'meettranslate_ui_lang';
-
-      const I18N = {
-        es: {
-          pageTitle: 'MeetTranslate Pro · Acceso y Registro',
-          cloudSynced: '⚡ Nube Sincronizada',
-          localMode: 'Modo Local (Demo)',
-          backHome: '← Portada',
-          promoBadge: '🌍 Tu asistente personal de idiomas',
-          promoTitle: 'Habla con confianza en cualquier reunión internacional',
-          svgB1Title: 'Ellos hablan en Inglés',
-          svgB1Sub: 'Tú lo lees y oyes en Español',
-          svgB2Title: 'Tú respondes en Español',
-          svgB2Sub: 'Ellos reciben texto y voz en Inglés',
-          promoFeat1: '<strong>60 minutos gratis</strong> renovables cada mes.',
-          promoFeat2: 'Sincronización en tiempo real entre móvil y PC.',
-          promoFeat3: 'Sin tarjeta de crédito ni compromisos.',
-          formHeading: 'Accede a tu cuenta',
-          formSubheading: 'Elige crear una cuenta nueva o entra con tu correo.',
-          tabSignup: 'Crear cuenta gratis',
-          tabLogin: 'Iniciar sesión',
-          labelName: 'Tu nombre',
-          placeholderName: 'Ej. Carlos García',
-          labelEmail: 'Correo electrónico',
-          labelPassword: 'Contraseña (mínimo 6 caracteres)',
-          labelNativeLang: 'Tu idioma nativo',
-          labelPartnerLang: 'Idioma reunión',
-          btnSignup: 'Crear cuenta gratis y entrar →',
-          btnLogin: 'Iniciar sesión y entrar →',
-          btnVerifying: 'Verificando...',
-          dividerOr: 'o también',
-          btnGuest: 'Entrar como Invitado (sin registro)',
-          guestName: 'Invitado',
-          footerNote: 'MeetTranslate Pro · Tus credenciales están protegidas.',
-          msgInvalidInput: 'Introduce un correo válido y una contraseña de al menos 6 caracteres.',
-          msgSuccess: '¡Acceso correcto! Abriendo MeetTranslate Pro...',
-          msgError: 'No se pudo completar el acceso. Revisa tus datos o la conexión.'
-        },
-        en: {
-          pageTitle: 'MeetTranslate Pro · Sign In & Sign Up',
-          cloudSynced: '⚡ Cloud Synced',
-          localMode: 'Local Mode (Demo)',
-          backHome: '← Home',
-          promoBadge: '🌍 Your personal language assistant',
-          promoTitle: 'Speak with confidence in any international meeting',
-          svgB1Title: 'They speak in Spanish',
-          svgB1Sub: 'You read and hear it in English',
-          svgB2Title: 'You reply in English',
-          svgB2Sub: 'They receive text and voice in Spanish',
-          promoFeat1: '<strong>60 free minutes</strong> renewed every month.',
-          promoFeat2: 'Real-time sync between mobile and desktop.',
-          promoFeat3: 'No credit card or commitments required.',
-          formHeading: 'Access your account',
-          formSubheading: 'Create a free account or sign in with your email.',
-          tabSignup: 'Create free account',
-          tabLogin: 'Sign in',
-          labelName: 'Your name',
-          placeholderName: 'e.g. Alex Taylor',
-          labelEmail: 'Email address',
-          labelPassword: 'Password (minimum 6 characters)',
-          labelNativeLang: 'Your native language',
-          labelPartnerLang: 'Meeting language',
-          btnSignup: 'Create free account & enter →',
-          btnLogin: 'Sign in & enter →',
-          btnVerifying: 'Verifying...',
-          dividerOr: 'or',
-          btnGuest: 'Continue as Guest (no sign up)',
-          guestName: 'Guest',
-          footerNote: 'MeetTranslate Pro · Your credentials are securely encrypted.',
-          msgInvalidInput: 'Please enter a valid email and a password of at least 6 characters.',
-          msgSuccess: 'Access granted! Opening MeetTranslate Pro...',
-          msgError: 'Could not complete sign in. Please check your credentials.'
-        },
-        fr: {
-          pageTitle: 'MeetTranslate Pro · Connexion et Inscription',
-          cloudSynced: '⚡ Cloud Synchronisé',
-          localMode: 'Mode Local (Démo)',
-          backHome: '← Accueil',
-          promoBadge: '🌍 Votre assistant linguistique personnel',
-          promoTitle: 'Parlez avec assurance dans toute réunion internationale',
-          svgB1Title: 'Ils parlent en Anglais',
-          svgB1Sub: 'Vous le lisez et l’entendez en Français',
-          svgB2Title: 'Vous répondez en Français',
-          svgB2Sub: 'Ils reçoivent texte et voix en Anglais',
-          promoFeat1: '<strong>60 minutes gratuites</strong> renouvelées chaque mois.',
-          promoFeat2: 'Synchronisation en temps réel mobile et PC.',
-          promoFeat3: 'Sans carte bancaire ni engagement.',
-          formHeading: 'Accédez à votre compte',
-          formSubheading: 'Créez un compte gratuit ou connectez-vous par e-mail.',
-          tabSignup: 'Créer un compte gratuit',
-          tabLogin: 'Se connecter',
-          labelName: 'Votre nom',
-          placeholderName: 'Ex. Camille Laurent',
-          labelEmail: 'Adresse e-mail',
-          labelPassword: 'Mot de passe (6 caractères minimum)',
-          labelNativeLang: 'Votre langue maternelle',
-          labelPartnerLang: 'Langue de réunion',
-          btnSignup: 'Créer un compte gratuit →',
-          btnLogin: 'Se connecter et entrer →',
-          btnVerifying: 'Vérification...',
-          dividerOr: 'ou bien',
-          btnGuest: 'Continuer en tant qu’Invité',
-          guestName: 'Invité',
-          footerNote: 'MeetTranslate Pro · Vos identifiants sont protégés.',
-          msgInvalidInput: 'Veuillez saisir un e-mail valide et un mot de passe de 6 caractères minimum.',
-          msgSuccess: 'Connexion réussie ! Ouverture de MeetTranslate Pro...',
-          msgError: 'Impossible de finaliser la connexion. Vérifiez vos identifiants.'
-        },
-        de: {
-          pageTitle: 'MeetTranslate Pro · Anmeldung & Registrierung',
-          cloudSynced: '⚡ Cloud Synchronisiert',
-          localMode: 'Lokaler Modus (Demo)',
-          backHome: '← Startseite',
-          promoBadge: '🌍 Ihr persönlicher Sprachassistent',
-          promoTitle: 'Sprechen Sie souverän in jedem internationalen Meeting',
-          svgB1Title: 'Ihr Gesprächspartner spricht Englisch',
-          svgB1Sub: 'Sie lesen und hören es auf Deutsch',
-          svgB2Title: 'Sie antworten auf Deutsch',
-          svgB2Sub: 'Text und Stimme kommen auf Englisch an',
-          promoFeat1: '<strong>60 Freiminuten</strong> jeden Monat neu.',
-          promoFeat2: 'Echtzeit-Synchronisation zwischen Smartphone und PC.',
-          promoFeat3: 'Keine Kreditkarte und keine Verpflichtungen.',
-          formHeading: 'Konto-Zugang',
-          formSubheading: 'Erstellen Sie ein kostenloses Konto oder melden Sie sich an.',
-          tabSignup: 'Kostenlos registrieren',
-          tabLogin: 'Anmelden',
-          labelName: 'Ihr Name',
-          placeholderName: 'z. B. Lukas Weber',
-          labelEmail: 'E-Mail-Adresse',
-          labelPassword: 'Passwort (mindestens 6 Zeichen)',
-          labelNativeLang: 'Ihre Muttersprache',
-          labelPartnerLang: 'Meeting-Sprache',
-          btnSignup: 'Kostenloses Konto erstellen →',
-          btnLogin: 'Anmelden & starten →',
-          btnVerifying: 'Wird geprüft...',
-          dividerOr: 'oder',
-          btnGuest: 'Als Gast fortfahren (ohne Registrierung)',
-          guestName: 'Gast',
-          footerNote: 'MeetTranslate Pro · Ihre Zugangsdaten sind geschützt.',
-          msgInvalidInput: 'Bitte geben Sie eine gültige E-Mail-Adresse und ein Passwort mit mindestens 6 Zeichen ein.',
-          msgSuccess: 'Anmeldung erfolgreich! MeetTranslate Pro wird geöffnet...',
-          msgError: 'Anmeldung fehlgeschlagen. Bitte prüfen Sie Ihre Daten.'
-        },
-        pt: {
-          pageTitle: 'MeetTranslate Pro · Acesso e Cadastro',
-          cloudSynced: '⚡ Nuvem Sincronizada',
-          localMode: 'Modo Local (Demo)',
-          backHome: '← Início',
-          promoBadge: '🌍 Seu assistente pessoal de idiomas',
-          promoTitle: 'Fale com confiança em qualquer reunião internacional',
-          svgB1Title: 'Eles falam em Inglês',
-          svgB1Sub: 'Você lê e ouve em Português',
-          svgB2Title: 'Você responde em Português',
-          svgB2Sub: 'Eles recebem texto e voz em Inglês',
-          promoFeat1: '<strong>60 minutos grátis</strong> renováveis todo mês.',
-          promoFeat2: 'Sincronização em tempo real entre celular e PC.',
-          promoFeat3: 'Sem cartão de crédito nem compromissos.',
-          formHeading: 'Acesse sua conta',
-          formSubheading: 'Crie uma conta gratuita ou entre com seu e-mail.',
-          tabSignup: 'Criar conta grátis',
-          tabLogin: 'Entrar',
-          labelName: 'Seu nome',
-          placeholderName: 'Ex. Lucas Silva',
-          labelEmail: 'E-mail',
-          labelPassword: 'Senha (mínimo 6 caracteres)',
-          labelNativeLang: 'Seu idioma nativo',
-          labelPartnerLang: 'Idioma da reunião',
-          btnSignup: 'Criar conta grátis e entrar →',
-          btnLogin: 'Entrar agora →',
-          btnVerifying: 'Verificando...',
-          dividerOr: 'ou também',
-          btnGuest: 'Entrar como Convidado (sem cadastro)',
-          guestName: 'Convidado',
-          footerNote: 'MeetTranslate Pro · Suas credenciais estão protegidas.',
-          msgInvalidInput: 'Insira um e-mail válido e uma senha com pelo menos 6 caracteres.',
-          msgSuccess: 'Acesso confirmado! Abrindo o MeetTranslate Pro...',
-          msgError: 'Não foi possível concluir o acesso. Verifique seus dados.'
-        },
-        it: {
-          pageTitle: 'MeetTranslate Pro · Accesso e Registrazione',
-          cloudSynced: '⚡ Cloud Sincronizzato',
-          localMode: 'Modalità Locale (Demo)',
-          backHome: '← Home',
-          promoBadge: '🌍 Il tuo assistente linguistico personale',
-          promoTitle: 'Parla con sicurezza in qualsiasi riunione internazionale',
-          svgB1Title: 'Loro parlano in Inglese',
-          svgB1Sub: 'Tu leggi e ascolti in Italiano',
-          svgB2Title: 'Tu rispondi in Italiano',
-          svgB2Sub: 'Loro ricevono testo e voce in Inglese',
-          promoFeat1: '<strong>60 minuti gratuiti</strong> rinnovati ogni mese.',
-          promoFeat2: 'Sincronizzazione in tempo reale tra cellulare e PC.',
-          promoFeat3: 'Nessuna carta di credito o impegno.',
-          formHeading: 'Accedi al tuo account',
-          formSubheading: 'Crea un account gratuito o accedi con la tua email.',
-          tabSignup: 'Crea account gratuito',
-          tabLogin: 'Accedi',
-          labelName: 'Il tuo nome',
-          placeholderName: 'Es. Marco Rossi',
-          labelEmail: 'Indirizzo email',
-          labelPassword: 'Password (minimo 6 caratteri)',
-          labelNativeLang: 'La tua lingua madre',
-          labelPartnerLang: 'Lingua riunione',
-          btnSignup: 'Crea account gratuito ed entra →',
-          btnLogin: 'Accedi ed entra →',
-          btnVerifying: 'Verifica in corso...',
-          dividerOr: 'oppure',
-          btnGuest: 'Entra come Ospite (senza registrazione)',
-          guestName: 'Ospite',
-          footerNote: 'MeetTranslate Pro · Le tue credenziali sono protette.',
-          msgInvalidInput: 'Inserisci un’email valida e una password di almeno 6 caratteri.',
-          msgSuccess: 'Accesso riuscito! Apertura di MeetTranslate Pro...',
-          msgError: 'Impossibile completare l’accesso. Controlla i tuoi dati.'
-        }
-      };
-
-      let currentUiLang = 'es';
-      let authMode = 'signup';
-      let supabaseClient = null;
-
-      const els = {
-        uiLangSelector: document.getElementById('ui-lang-selector'),
-        brandHomeLink: document.getElementById('brand-home-link'),
-        backHomeLink: document.getElementById('back-home-link'),
-        promoBadge: document.getElementById('promo-badge'),
-        promoTitle: document.getElementById('promo-title'),
-        svgB1Title: document.getElementById('svg-bubble1-title'),
-        svgB1Sub: document.getElementById('svg-bubble1-sub'),
-        svgB2Title: document.getElementById('svg-bubble2-title'),
-        svgB2Sub: document.getElementById('svg-bubble2-sub'),
-        promoFeat1: document.getElementById('promo-feat-1'),
-        promoFeat2: document.getElementById('promo-feat-2'),
-        promoFeat3: document.getElementById('promo-feat-3'),
-        formHeading: document.getElementById('form-heading'),
-        formSubheading: document.getElementById('form-subheading'),
-        tabSignup: document.getElementById('tab-signup'),
-        tabLogin: document.getElementById('tab-login'),
-        fieldNameWrap: document.getElementById('field-name-wrap'),
-        fieldLangsWrap: document.getElementById('field-langs-wrap'),
-        labelName: document.getElementById('label-name'),
-        inputName: document.getElementById('input-name'),
-        labelEmail: document.getElementById('label-email'),
-        inputEmail: document.getElementById('input-email'),
-        labelPassword: document.getElementById('label-password'),
-        inputPassword: document.getElementById('input-password'),
-        labelNativeLang: document.getElementById('label-native-lang'),
-        selectNativeLang: document.getElementById('select-native-lang'),
-        labelPartnerLang: document.getElementById('label-partner-lang'),
-        selectPartnerLang: document.getElementById('select-partner-lang'),
-        authForm: document.getElementById('auth-form'),
-        submitAuthBtn: document.getElementById('submit-auth-btn'),
-        dividerOr: document.getElementById('divider-or'),
-        authMessage: document.getElementById('auth-message'),
-        guestEntryBtn: document.getElementById('guest-entry-btn'),
-        footerNote: document.getElementById('footer-note'),
-        dbBadge: document.getElementById('db-connection-badge'),
-        openSupabaseBtn: document.getElementById('open-supabase-btn'),
-        supabaseModal: document.getElementById('supabase-modal'),
-        closeSupabaseBtn: document.getElementById('close-supabase-btn'),
-        sbUrlInput: document.getElementById('sb-url-input'),
-        sbKeyInput: document.getElementById('sb-key-input'),
-        saveSbBtn: document.getElementById('save-sb-btn'),
-        clearSbBtn: document.getElementById('clear-sb-btn')
-      };
-
-      function detectInitialLang() {
-        const params = new URLSearchParams(window.location.search);
-        const urlLang = (params.get('lang') || '').toLowerCase().slice(0, 2);
-        if (I18N[urlLang]) return urlLang;
-
-        try {
-          const saved = localStorage.getItem(UI_LANG_KEY);
-          if (saved && I18N[saved]) return saved;
-        } catch (e) {}
-
-        const navLangs = navigator.languages || [navigator.language || 'es'];
-        for (const l of navLangs) {
-          const code = l.toLowerCase().slice(0, 2);
-          if (I18N[code]) return code;
-        }
-        return 'es';
-      }
-
-      function applyTranslations(lang) {
-        currentUiLang = I18N[lang] ? lang : 'es';
-        const t = I18N[currentUiLang];
-        document.documentElement.lang = currentUiLang;
-        document.title = t.pageTitle;
-        els.uiLangSelector.value = currentUiLang;
-
-        try {
-          localStorage.setItem(UI_LANG_KEY, currentUiLang);
-        } catch (e) {}
-
-        // Propagar idioma a enlaces de portada
-        els.brandHomeLink.href = `index.html?lang=${currentUiLang}`;
-        els.backHomeLink.href = `index.html?lang=${currentUiLang}`;
-        els.backHomeLink.textContent = t.backHome;
-
-        els.promoBadge.textContent = t.promoBadge;
-        els.promoTitle.textContent = t.promoTitle;
-        els.svgB1Title.textContent = t.svgB1Title;
-        els.svgB1Sub.textContent = t.svgB1Sub;
-        els.svgB2Title.textContent = t.svgB2Title;
-        els.svgB2Sub.textContent = t.svgB2Sub;
-        els.promoFeat1.innerHTML = t.promoFeat1;
-        els.promoFeat2.textContent = t.promoFeat2;
-        els.promoFeat3.textContent = t.promoFeat3;
-
-        els.formHeading.textContent = t.formHeading;
-        els.formSubheading.textContent = t.formSubheading;
-        els.tabSignup.textContent = t.tabSignup;
-        els.tabLogin.textContent = t.tabLogin;
-        els.labelName.textContent = t.labelName;
-        els.inputName.placeholder = t.placeholderName;
-        els.labelEmail.textContent = t.labelEmail;
-        els.labelPassword.textContent = t.labelPassword;
-        els.labelNativeLang.textContent = t.labelNativeLang;
-        els.labelPartnerLang.textContent = t.labelPartnerLang;
-        els.dividerOr.textContent = t.dividerOr;
-        els.guestEntryBtn.textContent = t.btnGuest;
-        els.footerNote.textContent = t.footerNote;
-
-        // Ajustar idioma nativo por defecto en el selector de registro
-        els.selectNativeLang.value = currentUiLang;
-        els.selectPartnerLang.value = currentUiLang === 'en' ? 'es' : 'en';
-
-        els.dbBadge.textContent = supabaseClient ? t.cloudSynced : t.localMode;
-        setMode(authMode);
-      }
-
-      function showMessage(text, isError) {
-        els.authMessage.textContent = text;
-        els.authMessage.classList.remove(
-          'hidden',
-          'bg-rose-50', 'text-rose-700', 'border', 'border-rose-200',
-          'bg-emerald-50', 'text-emerald-700', 'border-emerald-200'
-        );
-        if (isError) {
-          els.authMessage.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
-        } else {
-          els.authMessage.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-        }
-      }
-
-      function setMode(mode) {
-        authMode = mode;
-        const t = I18N[currentUiLang];
-        els.authMessage.classList.add('hidden');
-        if (mode === 'signup') {
-          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all';
-          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
-          els.fieldNameWrap.classList.remove('hidden');
-          els.fieldLangsWrap.classList.remove('hidden');
-          els.submitAuthBtn.textContent = t.btnSignup;
-        } else {
-          els.tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all';
-          els.tabSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
-          els.fieldNameWrap.classList.add('hidden');
-          els.fieldLangsWrap.classList.add('hidden');
-          els.submitAuthBtn.textContent = t.btnLogin;
-        }
-      }
-
-      function getSupabaseConfig() {
-        if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
-          return { url: DEFAULT_SUPABASE_URL.trim(), anonKey: DEFAULT_SUPABASE_ANON_KEY.trim(), isHardcoded: true };
-        }
-        try {
-          const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.url && parsed.anonKey) return { ...parsed, isHardcoded: false };
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      function initSupabase() {
-        const cfg = getSupabaseConfig();
-        const t = I18N[currentUiLang];
-        if (cfg && cfg.isHardcoded && els.openSupabaseBtn) {
-          els.openSupabaseBtn.classList.add('hidden');
-        } else if (els.openSupabaseBtn) {
-          els.openSupabaseBtn.classList.remove('hidden');
-        }
-
-        if (cfg && window.supabase) {
-          try {
-            let cleanUrl = cfg.url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-            supabaseClient = window.supabase.createClient(cleanUrl, cfg.anonKey);
-            els.dbBadge.textContent = t.cloudSynced;
-            els.dbBadge.className = 'text-[11px] font-semibold text-emerald-600';
-            els.sbUrlInput.value = cleanUrl;
-            els.sbKeyInput.value = cfg.anonKey;
-            return;
-          } catch (e) {}
-        }
-        supabaseClient = null;
-        els.dbBadge.textContent = t.localMode;
-        els.dbBadge.className = 'text-[11px] font-semibold text-amber-600';
-      }
-
-      function goToApp(profile) {
-        const t = I18N[currentUiLang];
-        try {
-          localStorage.setItem(UI_LANG_KEY, currentUiLang);
-          localStorage.setItem(LOCAL_USER_STORAGE_KEY, JSON.stringify(profile));
-          localStorage.setItem(LANG_PREFS_KEY, JSON.stringify({
-            nativeLang: profile.nativeLang || currentUiLang,
-            partnerLang: profile.partnerLang || (currentUiLang === 'en' ? 'es' : 'en')
-          }));
-        } catch (e) {}
-
-        showMessage(t.msgSuccess, false);
-
-        setTimeout(() => {
-          const isPreview = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.href.startsWith('data:');
-          if (isPreview) {
-            showMessage('OK (' + profile.email + ') · lang=' + currentUiLang, false);
-            return;
-          }
-          try {
-            const targetUrl = new URL(`meettranslate.html?lang=${currentUiLang}`, window.location.href).toString();
-            window.location.assign(targetUrl);
-          } catch (err) {
-            window.location.href = `meettranslate.html?lang=${currentUiLang}`;
-          }
-        }, 400);
-      }
-
-      els.authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const t = I18N[currentUiLang];
-        const email = els.inputEmail.value.trim();
-        const password = els.inputPassword.value;
-        const fullName = els.inputName.value.trim() || email.split('@')[0];
-        const nativeLang = els.selectNativeLang.value || currentUiLang;
-        const partnerLang = els.selectPartnerLang.value || (nativeLang === 'en' ? 'es' : 'en');
-
-        if (!email || password.length < 6) {
-          showMessage(t.msgInvalidInput, true);
-          return;
-        }
-
-        els.submitAuthBtn.disabled = true;
-        els.submitAuthBtn.textContent = t.btnVerifying;
-
-        try {
-          if (supabaseClient) {
-            if (authMode === 'signup') {
-              const { data, error } = await supabaseClient.auth.signUp({
-                email,
-                password,
-                options: { data: { full_name: fullName, native_lang: nativeLang } }
-              });
-              if (error) throw error;
-
-              const userId = data?.user?.id || 'sb-' + Date.now();
-              await supabaseClient.from('profiles').upsert({
-                id: userId,
-                email,
-                full_name: fullName,
-                native_lang: nativeLang,
-                plan: 'free',
-                minutes_used: 0
-              });
-
-              goToApp({
-                id: userId,
-                email,
-                fullName,
-                nativeLang,
-                partnerLang,
-                plan: 'free',
-                minutesUsed: 0,
-                isGuest: false
-              });
-            } else {
-              const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-              if (error) throw error;
-
-              const userId = data.user.id;
-              const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
-              const resolvedNative = prof?.native_lang || currentUiLang;
-
-              goToApp({
-                id: userId,
-                email,
-                fullName: prof?.full_name || data.user.user_metadata?.full_name || fullName,
-                nativeLang: resolvedNative,
-                partnerLang: resolvedNative === 'en' ? 'es' : 'en',
-                plan: prof?.plan || 'free',
-                minutesUsed: Number(prof?.minutes_used || 0),
-                isGuest: false
-              });
-            }
-          } else {
-            goToApp({
-              id: 'local-' + Date.now(),
-              email,
-              fullName,
-              nativeLang,
-              partnerLang,
-              plan: 'free',
-              minutesUsed: 0,
-              isGuest: false
-            });
-          }
-        } catch (err) {
-          showMessage(err.message || t.msgError, true);
-        } finally {
-          els.submitAuthBtn.disabled = false;
-          setMode(authMode);
-        }
-      });
-
-      els.guestEntryBtn.addEventListener('click', () => {
-        const t = I18N[currentUiLang];
-        const nLang = els.selectNativeLang.value || currentUiLang;
-        const pLang = els.selectPartnerLang.value || (nLang === 'en' ? 'es' : 'en');
-        goToApp({
-          id: 'guest-' + Math.floor(1000 + Math.random() * 9000),
-          email: 'guest@meetranslate.app',
-          fullName: t.guestName,
-          nativeLang: nLang,
-          partnerLang: pLang,
-          plan: 'free',
-          minutesUsed: 0,
-          isGuest: true
-        });
-      });
-
-      els.uiLangSelector.addEventListener('change', (e) => {
-        applyTranslations(e.target.value);
-      });
-
-      els.tabSignup.addEventListener('click', () => setMode('signup'));
-      els.tabLogin.addEventListener('click', () => setMode('login'));
-
-      els.openSupabaseBtn.addEventListener('click', () => els.supabaseModal.classList.remove('hidden'));
-      els.closeSupabaseBtn.addEventListener('click', () => els.supabaseModal.classList.add('hidden'));
-
-      els.saveSbBtn.addEventListener('click', () => {
-        const url = els.sbUrlInput.value.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-        const anonKey = els.sbKeyInput.value.trim();
-        if (!url || !anonKey) return;
-        localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
-        initSupabase();
-        els.supabaseModal.classList.add('hidden');
-      });
-
-      els.clearSbBtn.addEventListener('click', () => {
-        localStorage.removeItem(SUPABASE_CONFIG_KEY);
-        initSupabase();
-        els.supabaseModal.classList.add('hidden');
-      });
-
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('mode') === 'login') {
-        authMode = 'login';
-      }
-
-      initSupabase();
-      applyTranslations(detectInitialLang());
-    })();
-  </script>
-</body>
-</html>
+  }catch(e){msg(human(e))}
+  b.disabled=false;b.textContent=old;
+});
+$('forgot').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){msg('Escribe tu correo arriba y vuelve a pulsar.');return}
+  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+    if(error)throw error;msg('Te hemos enviado un enlace para restablecerla.',true)}catch(e){msg(human(e))}
+};
+</script></body></html>
