@@ -80,7 +80,7 @@ const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 let U=null,vl=null,conn=null,peer=null,speaking=0,q=Promise.resolve(),hist=[],ML='es',PL='en',lastSync=0;
 const feed=$('feed'),live=t=>$('live').textContent=t||'',st=t=>{const e=$('st');if(e)e.textContent=t||''};
 const opts=()=>Object.entries(L).map(([k,v])=>`<option value="${k}">${v[0]} ${v[1]}</option>`).join('');
-function toast(t){const e=$('tt');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3500)}
+function toast(t){const e=$('tt');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3500+t.length*40)}
 
 /* ---------- Traducción ---------- */
 async function tr(t,s,d){
@@ -180,9 +180,10 @@ function startMe(){
 let ws=null,mr=null,stream=null,buf='';
 async function startP(){
   if(!canUse())return;
-  let tok;
-  try{const r=await fetch(WORKER);tok=(await r.json()).access_token}catch(e){}
-  if(!tok){toast('No se pudo obtener el permiso de Deepgram. Abre la app desde tu web y revisa el Worker.');return}
+  let tok,info='';
+  try{const r=await fetch(WORKER),x=await r.text();try{tok=JSON.parse(x).access_token}catch(e){}
+    if(!tok)info=' [HTTP '+r.status+': '+x.slice(0,200)+']'}catch(e){info=' ['+e.message+']'}
+  if(!tok){toast('No se pudo obtener el permiso de Deepgram.'+info);return}
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}catch(e){return}
   const at=stream.getAudioTracks();
   if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;toast('No se compartió audio: elige la pestaña de la reunión y marca «Compartir audio de la pestaña».');return}
