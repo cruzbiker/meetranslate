@@ -35,6 +35,15 @@ body.o #dr{transform:none}body.o #ov{opacity:1;pointer-events:auto}
 #dr button{text-align:left;width:100%}#dr hr{border:0;border-top:1px solid var(--bd);width:100%;margin:6px 0}
 dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:92%;max-width:420px}
 dialog label{display:block;margin:10px 0}
+dialog{max-height:92vh;overflow:auto}#room,#prof{max-width:560px}
+dialog input:not([type=checkbox]){width:100%;margin:4px 0}
+.rl{font-size:1.05rem;padding:14px!important;margin:10px 0!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row button{flex:1}
+.how{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:12px 0}.how ol{margin:6px 0 0;padding-left:20px}
+.msg{font-size:.9rem;margin:8px 0;min-height:1.2em}
+#av,#pa{background-size:cover;background-position:center}
+#pa{width:72px;height:72px;border-radius:50%;background-image:linear-gradient(135deg,#5b4cf0,#22c1a6);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.8rem}
+.sec{border-top:1px solid var(--bd);margin-top:14px;padding-top:6px}
 </style></head><body>
 <header id="hd">
   <div class="r1"><button id="mn" aria-label="Menú">☰</button><b>🎙️ MeetTranslate</b><span id="mb" class="chip"></span></div>
@@ -44,9 +53,10 @@ dialog label{display:block;margin:10px 0}
 <div id="feed"></div><div id="live"></div><div id="tt"></div><div id="ov"></div>
 
 <aside id="dr">
-  <div class="uc"><div id="av"></div><div style="min-width:0"><b id="un"></b><div id="ue" class="chip" style="border:0;padding:0;word-break:break-all"></div><span id="up" class="chip"></span></div></div>
+  <div class="uc" id="uc" style="cursor:pointer"><div id="av"></div><div style="min-width:0"><b id="un"></b><div id="ue" class="chip" style="border:0;padding:0;word-break:break-all"></div><span id="up" class="chip"></span></div></div>
   <div><small id="mtx"></small><div class="bar"><div id="mbar"></div></div></div>
   <hr>
+  <button id="d-prof">👤 Mi perfil</button>
   <button id="d-room">📱 Sala para el móvil</button>
   <button id="d-copy">📄 Copiar acta</button>
   <button id="d-dl">⬇️ Descargar acta</button>
@@ -63,9 +73,29 @@ dialog label{display:block;margin:10px 0}
   <label><input type="checkbox" id="tin"> Leer en voz alta lo que dicen en la reunión</label>
   <label><input type="checkbox" id="cp" checked> Copiar mi traducción al portapapeles</label>
   <button id="ok">Guardar</button></dialog>
-<dialog id="room"><h3>Sala para el móvil</h3>
-  <p id="rs">Crea una sala y abre el enlace en el móvil: verá y oirá la conversación en el idioma que elija.</p>
-  <button id="mk">Crear sala</button> <button id="cl">Cerrar</button></dialog>
+<dialog id="room"><h3>📱 Sala para el móvil</h3>
+  <div class="how"><b>Cómo funciona</b><ol>
+    <li>Crea la sala y envía el enlace a la otra persona.</li>
+    <li>Ella lo abre en su móvil, elige su idioma y pulsa «Entrar».</li>
+    <li>Verá y oirá en su idioma todo lo que se diga en la conversación, en tiempo real.</li></ol></div>
+  <button id="mk" class="big" style="width:100%">Crear sala</button>
+  <div id="rbox" hidden><input id="rl" class="rl" readonly aria-label="Enlace de la sala">
+    <div class="row"><button id="r-copy">📋 Copiar enlace</button><button id="r-wa">💬 WhatsApp</button><button id="r-mail">✉️ Email</button></div>
+    <button id="r-sh" hidden style="width:100%">Compartir…</button></div>
+  <div id="rs" class="msg"></div>
+  <button id="cl">Cerrar</button></dialog>
+<dialog id="prof"><h3>👤 Mi perfil</h3>
+  <div class="row" style="align-items:center"><div id="pa"></div>
+    <div style="flex:3"><button id="pimg">📷 Cambiar foto</button> <button id="pdel">Quitar</button><input type="file" id="pf" accept="image/*" hidden></div></div>
+  <label>Nombre<input id="pn" autocomplete="name"></label>
+  <label>Correo electrónico<input id="pe" type="email" autocomplete="email"></label>
+  <button id="psave">Guardar datos</button>
+  <div class="sec"><h4>Cambiar contraseña</h4>
+    <input id="p1" type="password" placeholder="Nueva contraseña (mín. 6)" autocomplete="new-password">
+    <input id="p2" type="password" placeholder="Repite la contraseña" autocomplete="new-password">
+    <button id="ppass">Cambiar contraseña</button></div>
+  <div id="pmsg" class="msg"></div>
+  <button id="pcl">Cerrar</button></dialog>
 <dialog id="pro"><h3>⭐ Plan y minutos</h3><p id="pm"></p>
   <p>MeetTranslate Pro (9,99 €/mes) está en preparación: minutos ilimitados, voces naturales, resúmenes con IA e historial en la nube.</p>
   <button id="pc">Entendido</button></dialog>
@@ -132,10 +162,15 @@ function ui(){
   $('mtx').textContent=u.toFixed(1)+' / '+(inf?'∞':l)+' min usados';
   $('un').textContent=U.fullName||'Usuario';$('ue').textContent=U.email||'Modo invitado';
   $('up').textContent=U.isGuest?'Demo (10 min)':U.plan==='pro'?'Plan Pro':'Plan gratuito';
-  $('av').textContent=(U.fullName||'?')[0].toUpperCase();
+  avatarSet();
+}
+function avatarSet(){
+  [$('pa'),$('av')].forEach(e=>{if(!e)return;
+    if(U.avatar){e.style.backgroundImage='url('+U.avatar+')';e.textContent=''}
+    else{e.style.backgroundImage='';e.textContent=(U.fullName||'?')[0].toUpperCase()}});
 }
 function save(force){
-  try{if(U.isGuest)LS.gm=U.minutesUsed;else LS[PK]=JSON.stringify(U)}catch(e){}
+  try{if(U.isGuest)LS.gm=U.minutesUsed;else LS[PK]=JSON.stringify(Object.assign({},U,{avatar:undefined}))}catch(e){}
   if(sb&&!U.isGuest&&(force||Date.now()-lastSync>30000)){lastSync=Date.now();
     sb.from('profiles').update({minutes_used:+U.minutesUsed.toFixed(3),updated_at:new Date().toISOString()}).eq('id',U.id).then(()=>{},()=>{})}
 }
@@ -146,6 +181,7 @@ function loadUser(){
     if(!guest){location.href='login.html';return false}
     U={id:'guest',email:'',fullName:'Invitado',plan:'demo',minutesUsed:+LS.gm||0,isGuest:true};
   }
+  U.avatar=LS['mt_av_'+U.id]||'';
   if(sb&&!U.isGuest){
     sb.auth.getSession().then(({data})=>{
       if(!data.session){delete LS[PK];location.href='login.html';return}
@@ -218,12 +254,64 @@ function sync(){const a=$('bp'),b=$('bm');if(a)a.classList.toggle('on',!!stream)
 const acta=()=>hist.map(m=>`[${m.ts}] ${L[m.s][0]} ${m.o}\n      ${L[m.d][0]} ${m.t}`).join('\n\n');
 
 /* ---------- Sala (WebRTC) ---------- */
+let roomLink='';
+function shareText(){
+  return 'Hi! I\'m using MeetTranslate to follow our meeting in real time. Open this link on your phone, choose your language and tap "Enter": you will see and hear the conversation translated into your language.\n\n'
+  +'¡Hola! Estoy usando MeetTranslate para seguir nuestra reunión en tiempo real. Abre este enlace en tu móvil, elige tu idioma y pulsa «Entrar»: verás y oirás la conversación traducida a tu idioma.\n\n'+roomLink;
+}
+function copyLink(){
+  $('rl').select();
+  (navigator.clipboard?navigator.clipboard.writeText(roomLink):Promise.reject()).then(
+    ()=>$('rs').textContent='✅ Enlace copiado',
+    ()=>$('rs').textContent='Selecciona el enlace y cópialo manualmente.');
+}
 function mkRoom(){
+  $('rs').textContent='Creando sala…';
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
   peer=new Peer('mt-'+c);
-  peer.on('open',()=>{$('rs').textContent='Abre en el móvil: '+location.origin+location.pathname+'#'+c});
-  peer.on('connection',x=>{conn=x;x.on('open',()=>{st('📱 móvil conectado');$('room').close()});x.on('close',()=>{conn=null;st('')})});
+  peer.on('open',()=>{roomLink=location.origin+location.pathname+'#'+c;$('rl').value=roomLink;
+    $('rbox').hidden=false;$('mk').hidden=true;$('rs').textContent='Sala creada. Envía el enlace a la otra persona.'});
+  peer.on('connection',x=>{conn=x;x.on('open',()=>{st('📱 móvil conectado');$('rs').textContent='✅ Móvil conectado'});x.on('close',()=>{conn=null;st('')})});
   peer.on('error',()=>{$('rs').textContent='No se pudo crear la sala. Inténtalo de nuevo.'});
+}
+
+/* ---------- Perfil ---------- */
+function pmsg(t,ok){const e=$('pmsg');e.textContent=t;e.style.color=ok?'var(--gr)':'#e11d48'}
+function openProf(){
+  if(U.isGuest){showPro('Crea una cuenta para tener perfil, foto y más minutos.');return}
+  $('pn').value=U.fullName||'';$('pe').value=U.email||'';$('p1').value=$('p2').value='';pmsg('');avatarSet();$('prof').showModal();
+}
+function pickPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;
+    const s=Math.min(im.width,im.height);
+    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);
+    U.avatar=c.toDataURL('image/jpeg',.8);LS['mt_av_'+U.id]=U.avatar;avatarSet();pmsg('✅ Foto actualizada (se guarda en este dispositivo)',true)};
+  im.onerror=()=>pmsg('No se pudo leer la imagen.');
+  im.src=URL.createObjectURL(f);e.target.value='';
+}
+async function saveProf(){
+  const n=$('pn').value.trim(),m=$('pe').value.trim();
+  if(!n)return pmsg('Escribe tu nombre.');
+  if(!/^\S+@\S+\.\S+$/.test(m))return pmsg('Escribe un correo válido.');
+  try{
+    const attrs={data:{full_name:n}},changed=m.toLowerCase()!==(U.email||'').toLowerCase();
+    if(changed)attrs.email=m;
+    const {error}=await sb.auth.updateUser(attrs);if(error)throw error;
+    U.fullName=n;
+    try{await sb.from('profiles').update({full_name:n}).eq('id',U.id)}catch(e){}
+    save(true);ui();
+    pmsg(changed?'✅ Guardado. Confirma el cambio de correo con el enlace que te hemos enviado.':'✅ Datos guardados',true);
+  }catch(e){pmsg('No se pudo guardar: '+(e.message||'error'))}
+}
+async function savePass(){
+  const a=$('p1').value,b=$('p2').value;
+  if(a.length<6)return pmsg('La contraseña debe tener al menos 6 caracteres.');
+  if(a!==b)return pmsg('Las contraseñas no coinciden.');
+  try{const {error}=await sb.auth.updateUser({password:a});if(error)throw error;
+    $('p1').value=$('p2').value='';pmsg('✅ Contraseña cambiada',true)}
+  catch(e){pmsg('No se pudo cambiar: '+(e.message||'error'))}
 }
 
 /* ---------- Modo móvil (enlace con #CÓDIGO) ---------- */
@@ -267,6 +355,14 @@ function init(){
   go('d-out',()=>{stopAll();save(true);delete LS[PK];if(sb)sb.auth.signOut().catch(()=>{});location.href='login.html'});
   $('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');$('cfg').close()};
   $('mk').onclick=mkRoom;$('cl').onclick=()=>$('room').close();$('pc').onclick=()=>$('pro').close();
+  $('rl').onclick=copyLink;$('r-copy').onclick=copyLink;
+  $('r-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');
+  $('r-mail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('MeetTranslate · meeting link / enlace')+'&body='+encodeURIComponent(shareText())};
+  if(navigator.share){$('r-sh').hidden=false;$('r-sh').onclick=()=>navigator.share({title:'MeetTranslate',text:shareText()}).catch(()=>{})}
+  go('d-prof',openProf);$('uc').onclick=()=>{close();openProf()};
+  $('pimg').onclick=()=>$('pf').click();$('pf').onchange=pickPhoto;
+  $('pdel').onclick=()=>{U.avatar='';delete LS['mt_av_'+U.id];avatarSet();pmsg('Foto quitada',true)};
+  $('psave').onclick=saveProf;$('ppass').onclick=savePass;$('pcl').onclick=()=>$('prof').close();
   addEventListener('beforeunload',()=>save(true));
   ui();
 }
