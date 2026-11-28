@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MeetTranslate</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5b4cf0"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -20,7 +21,7 @@ button.on{background:var(--gr);color:#fff;border-color:var(--gr)}#bm.on{backgrou
 #feed{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .m{max-width:92%;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd)}
 .m.p{border-left:6px solid var(--gr)}.m.me{align-self:flex-end;border-right:6px solid var(--ac)}
-.m b{display:block;font-size:1.25rem;line-height:1.35;font-weight:600}.m small{color:var(--mu)}
+.m b{display:block;font-size:var(--fs,1.25rem);line-height:1.35;font-weight:600}.m small{color:var(--mu)}
 #live{padding:10px 14px;color:var(--mu);font-style:italic;min-height:2.6em;border-top:1px solid var(--bd);background:var(--card)}
 #st{color:var(--mu);font-size:.85rem}
 #tt{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:#1e2130;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center;z-index:30}
@@ -43,6 +44,7 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
 .msg{font-size:.9rem;margin:8px 0;min-height:1.2em}
 #av,#pa{background-size:cover;background-position:center}
 #pa{width:72px;height:72px;border-radius:50%;background-image:linear-gradient(135deg,#5b4cf0,#22c1a6);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.8rem}
+#ap{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:40;background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:92%}#ap[hidden]{display:none}
 .sec{border-top:1px solid var(--bd);margin-top:14px;padding-top:6px}
 </style></head><body>
 <header id="hd">
@@ -50,7 +52,10 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
   <div class="r2"><select id="ml" aria-label="Yo hablo"></select><button id="sw" title="Intercambiar">⇄</button><select id="pl" aria-label="Idioma de la reunión"></select></div>
   <div class="r2"><button id="bp" class="big">🌍 Audio reunión</button><button id="bm" class="big">🎤 Mi voz</button><span id="st"></span></div>
 </header>
-<div id="feed"></div><div id="live"></div><div id="tt"></div><div id="ov"></div>
+<div id="feed"></div><div id="live"></div>
+<form id="tf" class="r2" style="padding:8px 10px;background:var(--card);border-top:1px solid var(--bd)"><button type="button" id="tdir"></button><input id="ti" placeholder="Escribe para traducir…" style="flex:3;min-width:0" autocomplete="off"><button id="tsend" aria-label="Enviar">➤</button><button type="button" id="qp" aria-label="Frases rápidas">💬</button></form>
+<div id="tt"></div><div id="ov"></div>
+<div id="ap" hidden>📱 Un móvil quiere unirse a la sala <button id="ap-y" class="on">Permitir</button><button id="ap-n">Rechazar</button></div>
 
 <aside id="dr">
   <div class="uc" id="uc" style="cursor:pointer"><div id="av"></div><div style="min-width:0"><b id="un"></b><div id="ue" class="chip" style="border:0;padding:0;word-break:break-all"></div><span id="up" class="chip"></span></div></div>
@@ -64,6 +69,7 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
   <button id="d-cfg">⚙️ Ajustes de voz</button>
   <button id="d-pro">⭐ Plan Pro</button>
   <hr>
+  <button id="d-help">❓ Cómo se usa</button>
   <button id="d-home">🏠 Inicio</button>
   <button id="d-out">🚪 Cerrar sesión</button>
 </aside>
@@ -72,6 +78,8 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
   <label><input type="checkbox" id="tout" checked> Leer en voz alta mi traducción (la oye la reunión si usas altavoces)</label>
   <label><input type="checkbox" id="tin"> Leer en voz alta lo que dicen en la reunión</label>
   <label><input type="checkbox" id="cp" checked> Copiar mi traducción al portapapeles</label>
+  <label>Fuente del audio de la reunión<select id="src"><option value="tab">Pestaña compartida (ordenador)</option><option value="mic">Micrófono (presencial / altavoz / móvil)</option></select></label>
+  <label>Tamaño del texto<select id="fs"><option value="1.05rem">Pequeño</option><option value="1.25rem">Normal</option><option value="1.6rem">Grande</option><option value="2rem">Muy grande</option></select></label>
   <button id="ok">Guardar</button></dialog>
 <dialog id="room"><h3>📱 Sala para el móvil</h3>
   <div class="how"><b>Cómo funciona</b><ol>
@@ -81,9 +89,16 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
   <button id="mk" class="big" style="width:100%">Crear sala</button>
   <div id="rbox" hidden><input id="rl" class="rl" readonly aria-label="Enlace de la sala">
     <div class="row"><button id="r-copy">📋 Copiar enlace</button><button id="r-wa">💬 WhatsApp</button><button id="r-mail">✉️ Email</button></div>
-    <button id="r-sh" hidden style="width:100%">Compartir…</button></div>
+    <button id="r-sh" hidden style="width:100%">Compartir…</button>
+    <button id="r-end" style="width:100%;margin-top:8px">⛔ Cerrar sala</button></div>
   <div id="rs" class="msg"></div>
   <button id="cl">Cerrar</button></dialog>
+<dialog id="qd"><h3>💬 Frases rápidas</h3><div id="ql"></div><button id="qc">Cerrar</button></dialog>
+<dialog id="ob"><h3>👋 Bienvenido a MeetTranslate</h3>
+  <div class="how"><ol><li><b>Elige los idiomas</b> arriba: el tuyo y el de la reunión.</li><li><b>🌍 Audio reunión</b>: comparte la pestaña de Meet, Teams o Zoom web y marca «Compartir audio».</li><li><b>🎤 Mi voz</b>: habla y obtén la traducción para decirla o pegarla en el chat.</li><li><b>💬</b> tiene frases rápidas («¿Puedes repetirlo?») y el cuadro de texto traduce lo que escribas.</li></ol></div>
+  <button id="ob-mic">🎙️ Probar micrófono</button> <button id="ob-voice">🔊 Probar voz</button>
+  <div class="bar" style="margin:10px 0"><div id="lvl" style="height:100%;width:0;background:var(--gr)"></div></div><div id="obm" class="msg"></div>
+  <button id="obx" style="width:100%">Empezar</button></dialog>
 <dialog id="prof"><h3>👤 Mi perfil</h3>
   <div class="row" style="align-items:center"><div id="pa"></div>
     <div style="flex:3"><button id="pimg">📷 Cambiar foto</button> <button id="pdel">Quitar</button><input type="file" id="pf" accept="image/*" hidden></div></div>
@@ -140,10 +155,10 @@ async function add(m){
   d.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(big);
   feed.append(d);feed.scrollTop=feed.scrollHeight;return big;
 }
-function enqueue(r,t){q=q.then(()=>handle(r,t)).catch(()=>{})}
-async function handle(r,text){
+function enqueue(r,t,so){q=q.then(()=>handle(r,t,so)).catch(()=>{})}
+async function handle(r,text,so){
   text=text.trim();if(!text)return;
-  const s=r==='p'?PL:ML,d=r==='p'?ML:PL;
+  const s=so||(r==='p'?PL:ML),d=r==='p'?ML:PL;
   const t=s===d?text:await tr(text,s,d);
   const m={r,s,d,o:text,t,ts:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
   hist.push(m);add(m);if(conn&&conn.open)conn.send(m);
@@ -205,7 +220,7 @@ function startMe(){
   if(!SR){toast('Usa Chrome o Edge en el ordenador.');R.me.on=false;sync();return}
   if(speaking)return;
   const rec=new SR();R.me.rec=rec;rec.lang=L[ML][2];rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{let i='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;
+  rec.onresult=e=>{if(Date.now()-pAct<1500)return;let i='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;
     if(e.results[k].isFinal)enqueue('me',t);else i+=t}live(i?'🎤 '+i:'')};
   rec.onend=()=>{if(R.me.on&&!speaking)setTimeout(startMe,200)};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){R.me.on=false;sync();toast('Micrófono bloqueado: permítelo en el candado de la barra de direcciones.')}};
@@ -213,42 +228,80 @@ function startMe(){
 }
 
 /* ---------- Audio de la reunión ---------- */
-let ws=null,mr=null,stream=null,buf='';
+let ws=null,mr=null,stream=null,buf='',pAct=0,renew=null,tries=0,ltT=null,ltN=0,wl=null;
+const QP=['¿Puedes repetirlo, por favor?','Habla más despacio, por favor.','Un momento, por favor.','No te he entendido bien.','Estoy de acuerdo.','¿Puedes escribirlo en el chat?','Te enviaré la información por correo.','Gracias, hasta pronto.'];
+async function keepAwake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(stream||R.me.on||vl))keepAwake()});
+async function getTok(){
+  const r=await fetch(WORKER),x=await r.text();let t;
+  try{t=JSON.parse(x).access_token}catch(e){}
+  if(!t)throw new Error('HTTP '+r.status+': '+x.slice(0,160));
+  return t;
+}
 async function startP(){
   if(!canUse())return;
-  let tok,info='';
-  try{const r=await fetch(WORKER),x=await r.text();try{tok=JSON.parse(x).access_token}catch(e){}
-    if(!tok)info=' [HTTP '+r.status+': '+x.slice(0,200)+']'}catch(e){info=' ['+e.message+']'}
-  if(!tok){toast('No se pudo obtener el permiso de Deepgram.'+info);return}
-  try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}catch(e){return}
+  const mic=$('src').value==='mic';
+  try{stream=mic?await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}):await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}
+  catch(e){toast(mic?'Micrófono bloqueado.':'No se compartió la pantalla.');stream=null;return}
   const at=stream.getAudioTracks();
   if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;toast('No se compartió audio: elige la pestaña de la reunión y marca «Compartir audio de la pestaña».');return}
   stream.getVideoTracks().forEach(t=>t.stop());
-  at[0].onended=stopP;
-  ws=new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&language='+PL+'&interim_results=true&endpointing=600&smart_format=true',['bearer',tok]);
-  ws.onopen=()=>{
-    mr=new MediaRecorder(new MediaStream(at),{mimeType:'audio/webm;codecs=opus'});
-    mr.ondataavailable=e=>{if(e.data.size&&ws&&ws.readyState===1)ws.send(e.data)};
-    mr.start(250);st('escuchando')};
-  ws.onmessage=ev=>{
+  at[0].onended=stopP;tries=0;keepAwake();sync();openDG();
+}
+async function openDG(){
+  if(!stream)return;
+  let tok;try{tok=await getTok()}catch(e){toast('No se pudo obtener el permiso de Deepgram. ['+e.message+']');stopP();return}
+  if(!stream)return;
+  const w=new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&language='+PL+'&interim_results=true&endpointing=600&smart_format=true',['bearer',tok]);
+  ws=w;
+  w.onopen=()=>{
+    const m=new MediaRecorder(new MediaStream(stream.getAudioTracks()),{mimeType:'audio/webm;codecs=opus'});mr=m;
+    m.ondataavailable=e=>{if(e.data.size&&w.readyState===1)w.send(e.data)};
+    m.start(250);st('escuchando');tries=0;
+    clearTimeout(renew);renew=setTimeout(()=>{if(stream&&ws===w)swapDG()},50*60e3);
+  };
+  w.onmessage=ev=>{
     let d;try{d=JSON.parse(ev.data)}catch(e){return}
     const t=d.channel&&d.channel.alternatives&&d.channel.alternatives[0]&&d.channel.alternatives[0].transcript;
     if(t===undefined)return;
+    if(t)pAct=Date.now();
     if(d.is_final&&t)buf+=' '+t;
-    live('🌍 '+(buf+' '+(d.is_final?'':t)).trim());
-    if((d.speech_final||buf.length>220)&&buf.trim()){enqueue('p',buf);buf='';live('')}
+    if((d.speech_final||buf.length>220)&&buf.trim()){ltN++;enqueue('p',buf);buf='';live('')}
+    else liveTr((buf+' '+(d.is_final?'':t)).trim());
   };
-  ws.onerror=()=>{toast('Error de conexión con Deepgram.');stopP()};
-  ws.onclose=()=>{if(stream)stopP()};
-  sync();
+  w.onclose=()=>{
+    if(w!==ws||!stream)return;
+    try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}
+    if(tries++<5){st('reconectando…');setTimeout(openDG,1000*tries)}
+    else{toast('Se perdió la conexión con Deepgram.');stopP()}
+  };
+  w.onerror=()=>{};
+}
+function swapDG(){try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}const o=ws;ws=null;try{o&&o.close()}catch(e){}openDG()}
+function liveTr(txt){
+  live('🌍 '+txt);
+  if(txt.length<14||PL===ML)return;
+  clearTimeout(ltT);const n=++ltN;
+  ltT=setTimeout(async()=>{const x=await tr(txt,PL,ML);if(n===ltN&&stream)live('🌍 '+x+' …')},500);
 }
 function stopP(){
+  clearTimeout(renew);const o=ws;ws=null;
   try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}
-  try{ws&&ws.close()}catch(e){}
+  try{o&&o.close()}catch(e){}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  ws=mr=stream=null;buf='';live('');st('');sync();
+  stream=mr=null;buf='';live('');st('');sync();
 }
 function sync(){const a=$('bp'),b=$('bm');if(a)a.classList.toggle('on',!!stream);if(b)b.classList.toggle('on',R.me.on)}
+async function testMic(){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}),ac=new AudioContext(),a=ac.createAnalyser(),d=new Uint8Array(a.fftSize);
+    ac.createMediaStreamSource(s).connect(a);let n=0,max=0;$('obm').textContent='Habla ahora…';
+    const f=()=>{a.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));max=Math.max(max,m);
+      $('lvl').style.width=Math.min(100,m*2.2)+'%';
+      if(++n<480)requestAnimationFrame(f);else{s.getTracks().forEach(t=>t.stop());ac.close();$('lvl').style.width='0';$('obm').textContent=max>8?'✅ Tu micrófono funciona':'No se oye nada: revisa el micrófono.'}};
+    f();
+  }catch(e){$('obm').textContent='Micrófono bloqueado: permítelo en el candado de la barra de direcciones.'}
+}
 
 /* ---------- Acta ---------- */
 const acta=()=>hist.map(m=>`[${m.ts}] ${L[m.s][0]} ${m.o}\n      ${L[m.d][0]} ${m.t}`).join('\n\n');
@@ -265,14 +318,29 @@ function copyLink(){
     ()=>$('rs').textContent='✅ Enlace copiado',
     ()=>$('rs').textContent='Selecciona el enlace y cópialo manualmente.');
 }
+let pend=null;
+function rid(){const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 function mkRoom(){
   $('rs').textContent='Creando sala…';
-  const c=Math.random().toString(36).slice(2,6).toUpperCase();
+  const c=rid();
   peer=new Peer('mt-'+c);
-  peer.on('open',()=>{roomLink=location.origin+location.pathname+'#'+c;$('rl').value=roomLink;
-    $('rbox').hidden=false;$('mk').hidden=true;$('rs').textContent='Sala creada. Envía el enlace a la otra persona.'});
-  peer.on('connection',x=>{conn=x;x.on('open',()=>{st('📱 móvil conectado');$('rs').textContent='✅ Móvil conectado'});x.on('close',()=>{conn=null;st('')})});
+  peer.on('open',()=>{roomLink=location.origin+location.pathname+'#'+c;$('rl').value=roomLink;$('rbox').hidden=false;$('mk').hidden=true;$('rs').textContent='Sala creada. Envía el enlace a la otra persona.'});
+  peer.on('connection',x=>{
+    if((conn&&conn.open)||pend){x.on('open',()=>x.close());return}
+    pend=x;$('ap').hidden=false;
+    x.on('close',()=>{if(pend===x){pend=null;$('ap').hidden=true}if(conn===x){conn=null;st('')}});
+  });
   peer.on('error',()=>{$('rs').textContent='No se pudo crear la sala. Inténtalo de nuevo.'});
+}
+function answer(ok){
+  const x=pend;pend=null;$('ap').hidden=true;if(!x)return;
+  if(!ok){x.close();return}
+  conn=x;const go=()=>{x.send({sys:'ok'});st('📱 móvil conectado')};
+  x.open?go():x.on('open',go);
+}
+function closeRoom(){
+  try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}
+  conn=peer=pend=null;roomLink='';$('rbox').hidden=true;$('mk').hidden=false;$('ap').hidden=true;$('rs').textContent='Sala cerrada.';st('');
 }
 
 /* ---------- Perfil ---------- */
@@ -315,19 +383,34 @@ async function savePass(){
 }
 
 /* ---------- Modo móvil (enlace con #CÓDIGO) ---------- */
+const VT={
+ es:{e:'Entrar',w:'Esperando aprobación del anfitrión…',c:'Conectado',x:'No se pudo conectar',h:'Pulsa «Entrar» para ver y oír la conversación traducida.'},
+ en:{e:'Enter',w:'Waiting for the host to approve…',c:'Connected',x:'Could not connect',h:'Tap “Enter” to see and hear the translated conversation.'},
+ fr:{e:'Entrer',w:'En attente de l’approbation de l’hôte…',c:'Connecté',x:'Connexion impossible',h:'Appuyez sur « Entrer » pour voir et entendre la conversation traduite.'},
+ de:{e:'Beitreten',w:'Warte auf Freigabe durch den Gastgeber…',c:'Verbunden',x:'Verbindung fehlgeschlagen',h:'Tippe auf „Beitreten“, um das übersetzte Gespräch zu sehen und zu hören.'},
+ pt:{e:'Entrar',w:'Aguardando aprovação do anfitrião…',c:'Conectado',x:'Não foi possível conectar',h:'Toque em «Entrar» para ver e ouvir a conversa traduzida.'},
+ it:{e:'Entra',w:'In attesa dell’approvazione dell’ospite…',c:'Connesso',x:'Impossibile connettersi',h:'Tocca «Entra» per vedere e ascoltare la conversazione tradotta.'}};
 function viewer(code){
-  vl=LS.vl||'es';
-  $('hd').innerHTML='<div class="r2"><button id="go">🔊 Entrar</button><select id="vs">'+opts()+'</select><span id="st"></span></div>';
-  $('vs').value=vl;$('vs').onchange=e=>{vl=LS.vl=e.target.value};
-  ['dr','ov'].forEach(i=>$(i).remove());
-  $('go').onclick=()=>{
-    speechSynthesis.speak(new SpeechSynthesisUtterance(''));$('go').remove();
+  const nl=(navigator.language||'en').slice(0,2);
+  vl=LS.vl||(L[nl]?nl:'en');
+  $('hd').innerHTML='<div class="r2"><button id="go" class="big"></button><select id="vs">'+opts()+'</select></div><span id="st"></span>';
+  ['dr','ov','tf'].forEach(i=>$(i)&&$(i).remove());
+  const T=()=>VT[vl],hint=()=>{if($('go'))$('go').textContent='🔊 '+T().e;if(!conn)live(T().h)};
+  $('vs').value=vl;$('vs').onchange=e=>{vl=LS.vl=e.target.value;hint()};hint();
+  let rd=null,n=0;
+  const again=ms=>{clearTimeout(rd);if(++n>15){st(T().x);return}rd=setTimeout(()=>{try{peer.destroy()}catch(e){}dial()},ms)};
+  const dial=()=>{
     peer=new Peer();
-    peer.on('open',()=>{conn=peer.connect('mt-'+code);
-      conn.on('open',()=>st('conectado'));
-      conn.on('data',async m=>{const b=await add(m);if(vl!==m.s)speak(b,vl)})});
-    peer.on('error',()=>st('no se pudo conectar'));
+    peer.on('open',()=>{
+      conn=peer.connect('mt-'+code,{reliable:true});st(T().w);
+      conn.on('data',async m=>{
+        if(m.sys==='ok'){n=0;st(T().c);return}if(m.sys)return;
+        const b=await add(m);if(vl!==m.s)speak(b,vl)});
+      conn.on('close',()=>{conn=null;st(T().x);again(2000)});
+    });
+    peer.on('error',()=>{st(T().x);again(3000)});
   };
+  $('go').onclick=()=>{speechSynthesis.speak(new SpeechSynthesisUtterance(''));keepAwake();$('go').remove();live('');dial()};
 }
 
 /* ---------- App principal ---------- */
@@ -341,7 +424,7 @@ function init(){
   $('pl').onchange=e=>{PL=LS.pl=e.target.value;if(stream){stopP();toast('Idioma cambiado: vuelve a pulsar 🌍')}};
   $('sw').onclick=()=>{[ML,PL]=[PL,ML];LS.ml=ML;LS.pl=PL;$('ml').value=ML;$('pl').value=PL;if(stream)stopP()};
   $('bp').onclick=()=>stream?stopP():startP();
-  $('bm').onclick=()=>{if(R.me.on){R.me.on=false;try{R.me.rec.abort()}catch(e){};live('')}else{if(!canUse())return;R.me.on=true;startMe()}sync()};
+  $('bm').onclick=()=>{if(R.me.on){R.me.on=false;try{R.me.rec.abort()}catch(e){};live('')}else{if(!canUse())return;R.me.on=true;keepAwake();startMe()}sync()};
   const close=()=>document.body.classList.remove('o');
   $('mn').onclick=()=>document.body.classList.toggle('o');$('ov').onclick=close;
   const go=(id,f)=>$(id).onclick=()=>{close();f()};
@@ -353,7 +436,7 @@ function init(){
   go('d-pro',()=>showPro());
   go('d-home',()=>location.href='index.html');
   go('d-out',()=>{stopAll();save(true);delete LS[PK];if(sb)sb.auth.signOut().catch(()=>{});location.href='login.html'});
-  $('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');$('cfg').close()};
+  $('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');LS.src=$('src').value;LS.fs=$('fs').value;$('cfg').close()};
   $('mk').onclick=mkRoom;$('cl').onclick=()=>$('room').close();$('pc').onclick=()=>$('pro').close();
   $('rl').onclick=copyLink;$('r-copy').onclick=copyLink;
   $('r-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');
@@ -364,6 +447,20 @@ function init(){
   $('pdel').onclick=()=>{U.avatar='';delete LS['mt_av_'+U.id];avatarSet();pmsg('Foto quitada',true)};
   $('psave').onclick=saveProf;$('ppass').onclick=savePass;$('pcl').onclick=()=>$('prof').close();
   addEventListener('beforeunload',()=>save(true));
+  $('src').value=LS.src||'tab';$('fs').value=LS.fs||'1.25rem';
+  const sf=()=>document.documentElement.style.setProperty('--fs',$('fs').value);sf();$('fs').onchange=sf;
+  let dir='me';const dl=()=>$('tdir').textContent=dir==='me'?L[ML][0]+'→'+L[PL][0]:L[PL][0]+'→'+L[ML][0];
+  ['ml','pl'].forEach(i=>$(i).addEventListener('change',dl));$('sw').addEventListener('click',dl);
+  $('tdir').onclick=()=>{dir=dir==='me'?'p':'me';dl()};dl();
+  $('tf').onsubmit=e=>{e.preventDefault();const v=$('ti').value.trim();if(!v)return;$('ti').value='';enqueue(dir,v)};
+  QP.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.style.cssText='width:100%;margin:4px 0;text-align:left';
+    b.onclick=()=>{$('qd').close();enqueue('me',p,'es')};$('ql').append(b)});
+  $('qp').onclick=()=>$('qd').showModal();$('qc').onclick=()=>$('qd').close();
+  $('ob-mic').onclick=testMic;$('ob-voice').onclick=()=>speak(ML==='es'?'Voz lista':'Voice ready',ML);
+  $('obx').onclick=()=>{LS.ob='1';$('ob').close()};go('d-help',()=>$('ob').showModal());
+  $('r-end').onclick=closeRoom;$('ap-y').onclick=()=>answer(true);$('ap-n').onclick=()=>answer(false);
+  if(!LS.ob)setTimeout(()=>$('ob').showModal(),400);
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   ui();
 }
 const code=location.hash.slice(1);
