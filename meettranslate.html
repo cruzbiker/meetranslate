@@ -63,12 +63,15 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
   <hr>
   <button id="d-prof">👤 Mi perfil</button>
   <button id="d-room">📱 Sala para el móvil</button>
+  <button id="d-sum">🧠 Resumen con IA ⭐</button>
+  <button id="d-his">📚 Historial</button>
   <button id="d-copy">📄 Copiar acta</button>
   <button id="d-dl">⬇️ Descargar acta</button>
   <button id="d-clr">🗑️ Limpiar conversación</button>
   <button id="d-cfg">⚙️ Ajustes de voz</button>
   <button id="d-pro">⭐ Plan Pro</button>
   <hr>
+  <button id="d-fb">✉️ Enviar comentarios</button>
   <button id="d-help">❓ Cómo se usa</button>
   <button id="d-home">🏠 Inicio</button>
   <button id="d-out">🚪 Cerrar sesión</button>
@@ -93,6 +96,9 @@ dialog input:not([type=checkbox]){width:100%;margin:4px 0}
     <button id="r-end" style="width:100%;margin-top:8px">⛔ Cerrar sala</button></div>
   <div id="rs" class="msg"></div>
   <button id="cl">Cerrar</button></dialog>
+<dialog id="sm"><h3>🧠 Resumen</h3><pre id="smt" style="white-space:pre-wrap;font:inherit;max-height:60vh;overflow:auto"></pre><button id="smc">Copiar</button> <button id="smx">Cerrar</button></dialog>
+<dialog id="hs"><h3>📚 Historial</h3><div id="hl"></div><button id="hx">Cerrar</button></dialog>
+<dialog id="fb"><h3>✉️ Tu opinión</h3><p>¿Qué te gusta, qué falla o qué echas de menos?</p><textarea id="fbt" rows="5" maxlength="2000" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"></textarea><div id="fbm" class="msg"></div><button id="fbs">Enviar</button> <button id="fbx">Cerrar</button></dialog>
 <dialog id="qd"><h3>💬 Frases rápidas</h3><div id="ql"></div><button id="qc">Cerrar</button></dialog>
 <dialog id="ob"><h3>👋 Bienvenido a MeetTranslate</h3>
   <div class="how"><ol><li><b>Elige los idiomas</b> arriba: el tuyo y el de la reunión.</li><li><b>🌍 Audio reunión</b>: comparte la pestaña de Meet, Teams o Zoom web y marca «Compartir audio».</li><li><b>🎤 Mi voz</b>: habla y obtén la traducción para decirla o pegarla en el chat.</li><li><b>💬</b> tiene frases rápidas («¿Puedes repetirlo?») y el cuadro de texto traduce lo que escribas.</li></ol></div>
@@ -159,9 +165,9 @@ function enqueue(r,t,so){q=q.then(()=>handle(r,t,so)).catch(()=>{})}
 async function handle(r,text,so){
   text=text.trim();if(!text)return;
   const s=so||(r==='p'?PL:ML),d=r==='p'?ML:PL;
-  const t=s===d?text:await tr(text,s,d);
+  const t=s===d?text:await trSmart(text,s,d);
   const m={r,s,d,o:text,t,ts:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
-  hist.push(m);add(m);if(conn&&conn.open)conn.send(m);
+  hist.push(m);add(m);schedSave();if(!LS.fu){LS.fu='1';track('first_use')}if(conn&&conn.open)conn.send(m);
   if(r==='me'){if($('tout').checked)speak(t,d);if($('cp').checked&&navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}
   else if($('tin').checked)speak(t,d);
 }
@@ -204,7 +210,7 @@ function loadUser(){
     sb.auth.getSession().then(({data})=>{
       if(!data.session){delete LS[PK];location.href='login.html';return}
       sb.from('profiles').select('minutes_used,plan').eq('id',U.id).maybeSingle().then(({data:p})=>{
-        if(p){sentMin=Number(p.minutes_used||0);U.minutesUsed=Math.max(U.minutesUsed,sentMin);U.plan=p.plan||U.plan;ui()}});
+        if(p){U.minutesUsed=sentMin=Number(p.minutes_used||0);U.plan=p.plan||U.plan;ui()}});
     }).catch(()=>{});
   }
   return true;
@@ -235,13 +241,20 @@ let ws=null,mr=null,stream=null,buf='',pAct=0,renew=null,tries=0,ltT=null,ltN=0,
 const QP=['¿Puedes repetirlo, por favor?','Habla más despacio, por favor.','Un momento, por favor.','No te he entendido bien.','Estoy de acuerdo.','¿Puedes escribirlo en el chat?','Te enviaré la información por correo.','Gracias, hasta pronto.'];
 async function keepAwake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(stream||R.me.on||vl))keepAwake()});
+async function api(path,body){
+  const {data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;
+  if(!t)throw new Error('Inicia sesión de nuevo');
+  const r=await fetch(WORKER+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const x=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(x.error||('HTTP '+r.status)),{status:r.status});
+  return x;
+}
 async function getTok(){
-  const r=await fetch(WORKER),x=await r.text();let t;
-  try{t=JSON.parse(x).access_token}catch(e){}
-  if(!t)throw new Error('HTTP '+r.status+': '+x.slice(0,160));
-  return t;
+  if(U.isGuest||!sb)throw new Error('Crea una cuenta gratis para usar el audio de la reunión.');
+  return (await api('/token')).access_token;
 }
 async function startP(){
+  if(U.isGuest){showPro('Crea una cuenta gratis para usar el audio de la reunión.');return}
   if(!canUse())return;
   const mic=$('src').value==='mic';
   try{stream=mic?await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}):await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}
@@ -249,11 +262,11 @@ async function startP(){
   const at=stream.getAudioTracks();
   if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;toast('No se compartió audio: elige la pestaña de la reunión y marca «Compartir audio de la pestaña».');return}
   stream.getVideoTracks().forEach(t=>t.stop());
-  at[0].onended=stopP;tries=0;keepAwake();sync();openDG();
+  at[0].onended=stopP;track('meeting_audio');tries=0;keepAwake();sync();openDG();
 }
 async function openDG(){
   if(!stream)return;
-  let tok;try{tok=await getTok()}catch(e){toast('No se pudo obtener el permiso de Deepgram. ['+e.message+']');stopP();return}
+  let tok;try{tok=await getTok()}catch(e){if(e.status===402)showPro('Has agotado tus minutos de este mes.');else toast('No se pudo obtener el permiso de Deepgram. ['+e.message+']');stopP();return}
   if(!stream)return;
   const w=new WebSocket('wss://api.deepgram.com/v1/listen?model=nova-3&language='+PL+'&interim_results=true&endpointing=600&smart_format=true',['bearer',tok]);
   ws=w;
@@ -261,7 +274,7 @@ async function openDG(){
     const m=new MediaRecorder(new MediaStream(stream.getAudioTracks()),{mimeType:'audio/webm;codecs=opus'});mr=m;
     m.ondataavailable=e=>{if(e.data.size&&w.readyState===1)w.send(e.data)};
     m.start(250);st('escuchando');tries=0;
-    clearTimeout(renew);renew=setTimeout(()=>{if(stream&&ws===w)swapDG()},50*60e3);
+    clearTimeout(renew);renew=setTimeout(()=>{if(stream&&ws===w)swapDG()},8*60e3);
   };
   w.onmessage=ev=>{
     let d;try{d=JSON.parse(ev.data)}catch(e){return}
@@ -306,6 +319,68 @@ async function testMic(){
   }catch(e){$('obm').textContent='Micrófono bloqueado: permítelo en el candado de la barra de direcciones.'}
 }
 
+/* ---------- Pro: contexto, resumen e historial ---------- */
+let convId=null,svT=null;
+const isPro=()=>U&&U.plan==='pro'&&!U.isGuest&&sb;
+async function trSmart(text,s,d){
+  if(isPro()){
+    try{const x=await api('/translate',{text,s,d,ctx:hist.slice(-6).map(m=>({r:m.r,o:m.o}))});if(x.t)return x.t}catch(e){}
+  }
+  return tr(text,s,d);
+}
+function schedSave(){if(!isPro())return;clearTimeout(svT);svT=setTimeout(cloudSave,15000)}
+async function cloudSave(){
+  if(!isPro()||!hist.length)return;
+  const row={messages:hist.map(({r,s,d,o,t,ts})=>({r,s,d,o,t,ts})),lang_me:ML,lang_partner:PL,updated_at:new Date().toISOString()};
+  try{
+    if(!convId){const {data,error}=await sb.from('conversations').insert({...row,title:'Reunión '+new Date().toLocaleString()}).select('id').single();if(error)throw error;convId=data.id}
+    else{const {error}=await sb.from('conversations').update(row).eq('id',convId);if(error)throw error}
+  }catch(e){}
+}
+async function doSummary(){
+  if(!isPro()){track('pro_gate');return showPro('El resumen con IA es una función del plan Pro.')}
+  if(!hist.length)return toast('Aún no hay conversación.');
+  $('smt').textContent='Generando resumen…';$('sm').showModal();
+  try{
+    const x=await api('/summary',{lang:ML,messages:hist.map(({r,s,o,ts})=>({r,s,o,ts}))});
+    $('smt').textContent=x.summary;
+    await cloudSave();
+    if(convId)sb.from('conversations').update({summary:x.summary}).eq('id',convId).then(()=>{},()=>{});
+  }catch(e){$('smt').textContent='No se pudo generar el resumen: '+e.message}
+}
+async function openHist(){
+  if(U.isGuest||!sb)return showPro('Crea una cuenta para guardar tu historial.');
+  const box=$('hl');box.textContent='Cargando…';$('hs').showModal();
+  const {data,error}=await sb.from('conversations').select('id,title,updated_at,summary').order('updated_at',{ascending:false}).limit(30);
+  box.textContent='';
+  if(error||!data||!data.length){box.textContent=error?'No se pudo cargar el historial.':(isPro()?'Todavía no hay conversaciones guardadas.':'El historial en la nube es una función del plan Pro.');return}
+  data.forEach(c=>{
+    const d=document.createElement('div');d.className='m';d.style.cssText='max-width:100%;margin:6px 0';
+    const b=document.createElement('b');b.style.fontSize='1rem';b.textContent=c.title||'Reunión';
+    const sm=document.createElement('small');sm.textContent=' · '+new Date(c.updated_at).toLocaleString()+(c.summary?' · con resumen':'');
+    const row=document.createElement('div');row.className='row';
+    const v=document.createElement('button');v.textContent='Ver';v.onclick=()=>viewConv(c.id);
+    const x=document.createElement('button');x.textContent='Borrar';
+    x.onclick=async()=>{if(!confirm('¿Borrar esta conversación?'))return;await sb.from('conversations').delete().eq('id',c.id);d.remove()};
+    row.append(v,x);d.append(b,sm,row);box.append(d);
+  });
+}
+async function viewConv(id){
+  const {data}=await sb.from('conversations').select('*').eq('id',id).single();if(!data)return;
+  const tx=(data.messages||[]).map(m=>'['+m.ts+'] '+(L[m.s]?L[m.s][0]:'')+' '+m.o+'\n      '+(L[m.d]?L[m.d][0]:'')+' '+m.t).join('\n\n');
+  $('smt').textContent=(data.summary?data.summary+'\n\n— Transcripción —\n\n':'')+tx;$('sm').showModal();
+}
+
+function track(n){if(sb&&U&&!U.isGuest)sb.from('events').insert({name:n}).then(()=>{},()=>{})}
+async function sendFb(){
+  const t=$('fbt').value.trim();if(!t)return;
+  const m=$('fbm');m.style.color='#e11d48';
+  if(U.isGuest||!sb){m.textContent='Crea una cuenta para enviarnos comentarios.';return}
+  const {error}=await sb.from('feedback').insert({message:t});
+  if(error){m.textContent='No se pudo enviar. Inténtalo más tarde.';return}
+  $('fbt').value='';m.style.color='var(--gr)';m.textContent='¡Gracias! Lo hemos recibido.';
+}
+
 /* ---------- Acta ---------- */
 const acta=()=>hist.map(m=>`[${m.ts}] ${L[m.s][0]} ${m.o}\n      ${L[m.d][0]} ${m.t}`).join('\n\n');
 
@@ -327,7 +402,7 @@ function mkRoom(){
   $('rs').textContent='Creando sala…';
   const c=rid();
   peer=new Peer('mt-'+c);
-  peer.on('open',()=>{roomLink=location.origin+location.pathname+'#'+c;$('rl').value=roomLink;$('rbox').hidden=false;$('mk').hidden=true;$('rs').textContent='Sala creada. Envía el enlace a la otra persona.'});
+  peer.on('open',()=>{track('room_created');roomLink=location.origin+location.pathname+'#'+c;$('rl').value=roomLink;$('rbox').hidden=false;$('mk').hidden=true;$('rs').textContent='Sala creada. Envía el enlace a la otra persona.'});
   peer.on('connection',x=>{
     if((conn&&conn.open)||pend){x.on('open',()=>x.close());return}
     pend=x;$('ap').hidden=false;
@@ -434,9 +509,9 @@ function init(){
   go('d-room',()=>$('room').showModal());
   go('d-copy',()=>{if(!hist.length)return toast('Aún no hay conversación.');navigator.clipboard.writeText(acta()).then(()=>toast('Acta copiada'))});
   go('d-dl',()=>{if(!hist.length)return toast('Aún no hay conversación.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([acta()],{type:'text/plain'}));a.download='acta-'+new Date().toISOString().slice(0,10)+'.txt';a.click()});
-  go('d-clr',()=>{feed.innerHTML='';hist=[]});
+  go('d-clr',()=>{feed.innerHTML='';hist=[];convId=null});
   go('d-cfg',()=>$('cfg').showModal());
-  go('d-pro',()=>showPro());
+  go('d-pro',()=>{track('pro_click');showPro()});
   go('d-home',()=>location.href='index.html');
   go('d-out',()=>{stopAll();save(true);delete LS[PK];if(sb)sb.auth.signOut().catch(()=>{});location.href='login.html'});
   $('ok').onclick=()=>{['tout','tin','cp'].forEach(k=>LS[k]=$(k).checked?'1':'0');LS.src=$('src').value;LS.fs=$('fs').value;$('cfg').close()};
@@ -461,7 +536,10 @@ function init(){
   $('qp').onclick=()=>$('qd').showModal();$('qc').onclick=()=>$('qd').close();
   $('ob-mic').onclick=testMic;$('ob-voice').onclick=()=>speak(ML==='es'?'Voz lista':'Voice ready',ML);
   $('obx').onclick=()=>{LS.ob='1';$('ob').close()};go('d-help',()=>$('ob').showModal());
-  $('r-end').onclick=closeRoom;$('ap-y').onclick=()=>answer(true);$('ap-n').onclick=()=>answer(false);
+  $('r-end').onclick=closeRoom;
+  go('d-sum',doSummary);go('d-fb',()=>{$('fbm').textContent='';$('fb').showModal()});$('fbx').onclick=()=>$('fb').close();$('fbs').onclick=sendFb;go('d-his',openHist);$('smx').onclick=()=>$('sm').close();$('hx').onclick=()=>$('hs').close();
+  $('smc').onclick=()=>{navigator.clipboard.writeText($('smt').textContent);$('smc').textContent='✅ Copiado';setTimeout(()=>$('smc').textContent='Copiar',1500)};$('ap-y').onclick=()=>answer(true);$('ap-n').onclick=()=>answer(false);
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))live('ℹ️ Para traducir la reunión usa Chrome o Edge en un ordenador. En el móvil puedes seguir una sala o usar el micrófono.');
   if(!LS.ob)setTimeout(()=>$('ob').showModal(),400);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   ui();
