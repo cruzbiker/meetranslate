@@ -122,7 +122,7 @@ const SB_URL='https://xcnlutyagqekwjbsgkpu.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjbmx1dHlhZ3Fla3dqYnNna3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODc0NDEsImV4cCI6MjExMTI2MzQ0MX0.rE2emABfQCt5FcNP0V1DigKAkoYfrHiWeq4xcA6k13I';
 const L={es:['🇪🇸','Español','es-ES'],en:['🇺🇸','English','en-US'],fr:['🇫🇷','Français','fr-FR'],de:['🇩🇪','Deutsch','de-DE'],pt:['🇧🇷','Português','pt-BR'],it:['🇮🇹','Italiano','it-IT']};
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-let U=null,vl=null,conn=null,peer=null,speaking=0,q=Promise.resolve(),hist=[],ML='es',PL='en',lastSync=0;
+let U=null,vl=null,conn=null,peer=null,speaking=0,q=Promise.resolve(),hist=[],ML='es',PL='en',lastSync=0,sentMin=null;
 const feed=$('feed'),live=t=>$('live').textContent=t||'',st=t=>{const e=$('st');if(e)e.textContent=t||''};
 const opts=()=>Object.entries(L).map(([k,v])=>`<option value="${k}">${v[0]} ${v[1]}</option>`).join('');
 function toast(t){const e=$('tt');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3500+t.length*40)}
@@ -186,8 +186,11 @@ function avatarSet(){
 }
 function save(force){
   try{if(U.isGuest)LS.gm=U.minutesUsed;else LS[PK]=JSON.stringify(Object.assign({},U,{avatar:undefined}))}catch(e){}
-  if(sb&&!U.isGuest&&(force||Date.now()-lastSync>30000)){lastSync=Date.now();
-    sb.from('profiles').update({minutes_used:+U.minutesUsed.toFixed(3),updated_at:new Date().toISOString()}).eq('id',U.id).then(()=>{},()=>{})}
+  if(sb&&!U.isGuest&&sentMin!==null&&(force||Date.now()-lastSync>30000)){
+    lastSync=Date.now();
+    const d=+Math.min(1,U.minutesUsed-sentMin).toFixed(3);
+    if(d>0.001)sb.rpc('add_minutes',{m:d}).then(({error})=>{if(!error)sentMin+=d},()=>{});
+  }
 }
 function loadUser(){
   const guest=new URLSearchParams(location.search).get('guest')==='1';
@@ -201,7 +204,7 @@ function loadUser(){
     sb.auth.getSession().then(({data})=>{
       if(!data.session){delete LS[PK];location.href='login.html';return}
       sb.from('profiles').select('minutes_used,plan').eq('id',U.id).maybeSingle().then(({data:p})=>{
-        if(p){U.minutesUsed=Math.max(U.minutesUsed,Number(p.minutes_used||0));U.plan=p.plan||U.plan;ui()}});
+        if(p){sentMin=Number(p.minutes_used||0);U.minutesUsed=Math.max(U.minutesUsed,sentMin);U.plan=p.plan||U.plan;ui()}});
     }).catch(()=>{});
   }
   return true;
