@@ -89,6 +89,18 @@ async function finish(user){
 }
 $('tIn').onclick=()=>mode(false);$('tReg').onclick=()=>mode(true);
 if(new URLSearchParams(location.search).get('mode')==='signup')mode(true);
+if(sb&&location.hash.includes('access_token')){
+  sb.auth.getSession().then(async({data})=>{
+    const s=data&&data.session;if(!s)return;
+    if(location.hash.includes('type=recovery')){
+      const p=prompt('Escribe tu nueva contraseña (mínimo 6 caracteres):');
+      if(!p||p.length<6){msg('Contraseña no válida. Vuelve a abrir el enlace del correo.');return}
+      const {error}=await sb.auth.updateUser({password:p});
+      if(error){msg(human(error));return}
+    }
+    finish(s.user);
+  }).catch(()=>{});
+}
 
 $('f').addEventListener('submit',async ev=>{
   ev.preventDefault();msg('');
@@ -99,7 +111,7 @@ $('f').addEventListener('submit',async ev=>{
   const b=$('go');b.disabled=true;const old=b.textContent;b.textContent='Un momento…';
   try{
     if(reg){
-      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name},emailRedirectTo:new URL('login.html',location.href).href}});
       if(error)throw error;
       if(data.session)await finish(data.user);
       else msg('¡Cuenta creada! Revisa tu correo para confirmarla y luego entra.',true);
@@ -114,7 +126,7 @@ $('f').addEventListener('submit',async ev=>{
 $('forgot').onclick=async()=>{
   const email=$('email').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email)){msg('Escribe tu correo arriba y vuelve a pulsar.');return}
-  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('login.html',location.href).href});
     if(error)throw error;msg('Te hemos enviado un enlace para restablecerla.',true)}catch(e){msg(human(e))}
 };
 </script></body></html>
